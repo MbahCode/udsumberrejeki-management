@@ -1,0 +1,49 @@
+@extends('layouts.app')
+
+@section('title', 'Stok Produk Jadi')
+@section('subtitle', 'Stok dan status semua produk jadi')
+
+@section('content')
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kode</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produk</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Satuan</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Stok Saat Ini</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Min. Stok</th>
+                        <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @forelse ($stockData as $row)
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">{{ $row['product']->kode }}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">{{ $row['product']->nama }}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">{{ $row['product']->satuan }}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-right text-gray-800">{{ number_format($row['current_stock'], 0, ',', '.') }}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-right text-gray-600">{{ number_format($row['min_stock'], 0, ',', '.') }}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-center">
+                                @if ($row['is_low'])
+                                    <span class="px-2 py-1 text-xs font-medium text-red-700 bg-red-100 rounded">Stok Menipis</span>
+                                @else
+                                    <span class="px-2 py-1 text-xs font-medium text-green-700 bg-green-100 rounded">Aman</span>
+                                @endif
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap text-center text-sm">
+                                <a href="{{ route('produk-jadi.stok.show', $row['product']) }}" class="text-teal-600 hover:text-teal-800">Detail</a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="px-4 py-8 text-center text-sm text-gray-500">Belum ada produk jadi.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+@endsection
