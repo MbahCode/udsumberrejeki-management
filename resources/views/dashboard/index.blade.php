@@ -73,7 +73,7 @@
         ];
 
         $tones = [
-            'teal' => ['bg' => 'bg-teal-50', 'fg' => 'text-teal-600'],
+            'teal' => ['bg' => 'bg-brand-50', 'fg' => 'text-brand-600'],
             'blue' => ['bg' => 'bg-sky-50', 'fg' => 'text-sky-600'],
             'purple' => ['bg' => 'bg-purple-50', 'fg' => 'text-purple-600'],
             'green' => ['bg' => 'bg-green-50', 'fg' => 'text-green-600'],
@@ -85,6 +85,8 @@
         $maxSales = $salesChart->max('total') ?: 1;
         $maxCash = max($cashChart->max('masuk') ?: 0, $cashChart->max('keluar') ?: 0) ?: 1;
         $arusKas = $uangMasukBulanIni - $uangKeluarBulanIni;
+        $adaPenjualan = $salesChart->sum('total') > 0;
+        $adaKas = ($cashChart->sum('masuk') + $cashChart->sum('keluar')) > 0;
 
         $quickActions = [
             ['label' => 'Tambah Panen', 'icon' => 'plus', 'href' => route('krosok.panen.create')],
@@ -98,7 +100,7 @@
     <div class="mb-6 flex flex-wrap gap-3">
         @foreach ($quickActions as $action)
             <a href="{{ $action['href'] }}"
-                class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:text-teal-700 hover:shadow-md">
+                class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 hover:text-brand-700 hover:shadow-md">
                 <x-icon :name="$action['icon']" class="h-4 w-4" />
                 <span>{{ $action['label'] }}</span>
             </a>
@@ -106,7 +108,7 @@
     </div>
 
     {{-- Summary cards --}}
-    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         @foreach ($cards as $card)
             @php $tone = $tones[$card['tone']]; @endphp
             <a href="{{ $card['href'] }}" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
@@ -143,9 +145,9 @@
         <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div class="flex items-center justify-between">
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Arus Kas Bersih</p>
-                <x-icon name="banknotes" class="h-4 w-4 {{ $arusKas >= 0 ? 'text-teal-600' : 'text-red-600' }}" />
+                <x-icon name="banknotes" class="h-4 w-4 {{ $arusKas >= 0 ? 'text-brand-600' : 'text-red-600' }}" />
             </div>
-            <p class="mt-2 text-xl font-bold {{ $arusKas >= 0 ? 'text-teal-700' : 'text-red-600' }}">Rp {{ number_format($arusKas, 0, ',', '.') }}</p>
+            <p class="mt-2 text-xl font-bold {{ $arusKas >= 0 ? 'text-brand-700' : 'text-red-600' }}">Rp {{ number_format($arusKas, 0, ',', '.') }}</p>
         </div>
     </div>
 
@@ -159,24 +161,24 @@
                         <h3 class="text-base font-semibold text-slate-800">Penjualan 7 Hari Terakhir</h3>
                         <p class="text-xs text-slate-400">Nilai penjualan harian</p>
                     </div>
-                    <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                         <x-icon name="chart-bar" class="h-5 w-5" />
                     </span>
                 </div>
                 <div class="px-5 py-6">
-                    @if ($salesChart->isEmpty())
-                        <p class="py-8 text-center text-sm text-slate-400">Belum ada data penjualan.</p>
+                    @if (! $adaPenjualan)
+                        <p class="py-8 text-center text-sm text-slate-400">Belum ada penjualan dalam 7 hari terakhir.</p>
                     @else
                         <div class="flex h-40 items-end gap-2 sm:gap-3">
                             @foreach ($salesChart as $point)
-                                @php $height = max(round(($point->total / $maxSales) * 100), 4); @endphp
+                                @php $height = max((int) round(($point['total'] / $maxSales) * 128), 4); @endphp
                                 <div class="group flex flex-1 flex-col items-center justify-end gap-2">
-                                    <span class="text-[10px] font-medium text-slate-400 opacity-0 transition group-hover:opacity-100">
-                                        {{ number_format($point->total, 0, ',', '.') }}
+                                    <span class="whitespace-nowrap text-[10px] font-medium text-brand-700 opacity-0 transition group-hover:opacity-100">
+                                        Rp {{ number_format($point['total'], 0, ',', '.') }}
                                     </span>
-                                    <div class="w-full rounded-t-md bg-teal-500/80 transition group-hover:bg-teal-600"
-                                        style="height: {{ $height }}%"></div>
-                                    <span class="text-[10px] text-slate-400">{{ \Illuminate\Support\Carbon::parse($point->date)->format('d/m') }}</span>
+                                    <div class="w-full rounded-t-md bg-brand-500/80 transition group-hover:bg-brand-600"
+                                        style="height: {{ $height }}px" title="{{ $point['tanggal'] }}: Rp {{ number_format($point['total'], 0, ',', '.') }}"></div>
+                                    <span class="text-[10px] font-medium text-slate-400">{{ $point['label'] }}</span>
                                 </div>
                             @endforeach
                         </div>
@@ -197,21 +199,21 @@
                     </div>
                 </div>
                 <div class="px-5 py-6">
-                    @if ($cashChart->isEmpty())
-                        <p class="py-8 text-center text-sm text-slate-400">Belum ada data keuangan.</p>
+                    @if (! $adaKas)
+                        <p class="py-8 text-center text-sm text-slate-400">Belum ada transaksi kas dalam 7 hari terakhir.</p>
                     @else
                         <div class="flex h-40 items-end gap-2 sm:gap-3">
                             @foreach ($cashChart as $point)
                                 @php
-                                    $hMasuk = max(round(($point->masuk / $maxCash) * 100), 2);
-                                    $hKeluar = max(round(($point->keluar / $maxCash) * 100), 2);
+                                    $hMasuk = max((int) round(($point['masuk'] / $maxCash) * 128), 2);
+                                    $hKeluar = max((int) round(($point['keluar'] / $maxCash) * 128), 2);
                                 @endphp
-                                <div class="flex flex-1 flex-col items-center justify-end gap-1">
-                                    <div class="flex h-36 w-full items-end justify-center gap-0.5">
-                                        <div class="w-1/2 rounded-t-sm bg-green-500/80" style="height: {{ $hMasuk }}%" title="Masuk: {{ number_format($point->masuk, 0, ',', '.') }}"></div>
-                                        <div class="w-1/2 rounded-t-sm bg-red-400/80" style="height: {{ $hKeluar }}%" title="Keluar: {{ number_format($point->keluar, 0, ',', '.') }}"></div>
+                                <div class="flex flex-1 flex-col items-center justify-end gap-2">
+                                    <div class="flex h-32 w-full items-end justify-center gap-0.5">
+                                        <div class="w-1/2 rounded-t-sm bg-green-500/80" style="height: {{ $hMasuk }}px" title="Masuk {{ $point['tanggal'] }}: Rp {{ number_format($point['masuk'], 0, ',', '.') }}"></div>
+                                        <div class="w-1/2 rounded-t-sm bg-red-400/80" style="height: {{ $hKeluar }}px" title="Keluar {{ $point['tanggal'] }}: Rp {{ number_format($point['keluar'], 0, ',', '.') }}"></div>
                                     </div>
-                                    <span class="text-[10px] text-slate-400">{{ \Illuminate\Support\Carbon::parse($point->date)->format('d/m') }}</span>
+                                    <span class="text-[10px] font-medium text-slate-400">{{ $point['label'] }}</span>
                                 </div>
                             @endforeach
                         </div>
@@ -226,7 +228,7 @@
                         <h3 class="text-base font-semibold text-slate-800">Penjualan Terbaru</h3>
                         <p class="text-xs text-slate-400">6 transaksi terakhir</p>
                     </div>
-                    <a href="{{ route('penjualan.index') }}" class="text-sm font-medium text-teal-600 hover:text-teal-700">Lihat semua</a>
+                    <a href="{{ route('penjualan.index') }}" class="text-sm font-medium text-brand-600 hover:text-brand-700">Lihat semua</a>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm">
@@ -242,7 +244,7 @@
                             @forelse ($recentSales as $sale)
                                 <tr class="hover:bg-slate-50">
                                     <td class="whitespace-nowrap px-5 py-3">
-                                        <a href="{{ route('penjualan.show', $sale) }}" class="font-medium text-slate-800 hover:text-teal-700">{{ $sale->kode_invoice }}</a>
+                                        <a href="{{ route('penjualan.show', $sale) }}" class="font-medium text-slate-800 hover:text-brand-700">{{ $sale->kode_invoice }}</a>
                                         <p class="text-xs text-slate-400">{{ $sale->tanggal?->format('d/m/Y') }}</p>
                                     </td>
                                     <td class="px-5 py-3 text-slate-700">{{ $sale->customer?->nama ?? '-' }}</td>
@@ -303,7 +305,7 @@
                         @endforeach
                     </div>
                     <div class="border-t border-slate-100 px-5 py-3">
-                        <a href="{{ route('utang-piutang.index') }}" class="text-sm font-medium text-teal-600 hover:text-teal-700">Kelola utang &amp; piutang</a>
+                        <a href="{{ route('utang-piutang.index') }}" class="text-sm font-medium text-brand-600 hover:text-brand-700">Kelola utang &amp; piutang</a>
                     </div>
                 @endif
             </div>
@@ -315,13 +317,13 @@
                         <h3 class="text-base font-semibold text-slate-800">Produksi Terbaru</h3>
                         <p class="text-xs text-slate-400">5 batch terakhir</p>
                     </div>
-                    <a href="{{ route('krosok.produksi.index') }}" class="text-sm font-medium text-teal-600 hover:text-teal-700">Lihat semua</a>
+                    <a href="{{ route('krosok.produksi.index') }}" class="text-sm font-medium text-brand-600 hover:text-brand-700">Lihat semua</a>
                 </div>
                 <div class="divide-y divide-slate-100">
                     @forelse ($recentProductions as $production)
                         <div class="px-5 py-3">
                             <div class="flex items-center justify-between gap-3">
-                                <a href="{{ route('krosok.produksi.show', $production) }}" class="truncate text-sm font-medium text-slate-800 hover:text-teal-700">{{ $production->kode_batch }}</a>
+                                <a href="{{ route('krosok.produksi.show', $production) }}" class="truncate text-sm font-medium text-slate-800 hover:text-brand-700">{{ $production->kode_batch }}</a>
                                 <span class="shrink-0 text-xs text-slate-400">{{ $production->tanggal_produksi?->format('d/m/Y') ?? '-' }}</span>
                             </div>
                             <div class="mt-1 flex items-center justify-between gap-3">

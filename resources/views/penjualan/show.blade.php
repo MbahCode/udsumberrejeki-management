@@ -6,24 +6,24 @@
 @section('actions')
     <a href="{{ route('penjualan.cetak-nota', $sale) }}" target="_blank"
         class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Cetak Nota</a>
-    @if (! $sale->receivable?->payments->isNotEmpty())
-        <a href="{{ route('penjualan.edit', $sale) }}"
-            class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Edit</a>
-        <form action="{{ route('penjualan.destroy', $sale) }}" method="POST" onsubmit="return confirm('Hapus penjualan {{ $sale->kode_invoice }}?')">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="rounded-lg border border-red-200 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50">Hapus</button>
-        </form>
-    @endif
+    <a href="{{ route('penjualan.edit', $sale) }}"
+        class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Edit</a>
+    <form action="{{ route('penjualan.destroy', $sale) }}" method="POST" onsubmit="return confirm('Hapus penjualan {{ $sale->kode_invoice }}?')">
+        @csrf
+        @method('DELETE')
+        <button type="submit" class="rounded-lg border border-red-200 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50">Hapus</button>
+    </form>
     <a href="{{ route('penjualan.index') }}"
         class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Kembali</a>
 @endsection
 
 @section('content')
+    @include('partials.errors')
+    @php $dpJumlah = (float) $sale->dp_jumlah; @endphp
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div class="mb-4 flex items-center justify-between">
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
                     <h3 class="text-base font-semibold text-slate-800">Invoice {{ $sale->kode_invoice }}</h3>
                     @if ($sale->status_bayar === 'lunas')
                         <span class="rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700">Lunas</span>
@@ -52,8 +52,8 @@
                     </div>
                 </dl>
 
-                <div class="mt-5 overflow-hidden rounded-xl border border-slate-200">
-                    <table class="w-full text-sm">
+                <div class="mt-5 overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full min-w-[28rem] text-sm">
                         <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                             <tr>
                                 <th class="px-4 py-2 text-left">Produk</th>
@@ -75,10 +75,12 @@
                     </table>
                 </div>
             </div>
+
+            <x-bukti-panel :owner="$sale" :action="route('penjualan.bukti.store', $sale)" title="Bukti Transaksi Penjualan" />
         </div>
 
         <div class="space-y-6">
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                 <h3 class="mb-4 text-base font-semibold text-slate-800">Ringkasan</h3>
                 <div class="space-y-3 text-sm">
                     @if ($sale->diskon > 0)
@@ -107,43 +109,69 @@
             </div>
 
             @if ($sale->receivable && $sale->receivable->sisa > 0)
-                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <h3 class="mb-4 text-base font-semibold text-slate-800">Catat Pembayaran</h3>
-                    <form action="{{ route('penjualan.bayar', $sale) }}" method="POST" class="space-y-3">
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+                    <div class="mb-4 flex items-center justify-between">
+                        <h3 class="text-base font-semibold text-slate-800">Pelunasan</h3>
+                        <button type="button" id="togglePelunasan"
+                            class="rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100">
+                            + Catat Pelunasan
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-sm">
+                        <span class="text-slate-500">Sisa tagihan</span>
+                        <span class="font-semibold text-red-600">Rp {{ number_format($sale->receivable->sisa, 0, ',', '.') }}</span>
+                    </div>
+                    <form id="pelunasanForm" action="{{ route('penjualan.bayar', $sale) }}" method="POST" enctype="multipart/form-data" class="mt-4 hidden space-y-3">
                         @csrf
                         <div>
                             <label class="mb-1 block text-xs font-medium text-slate-500">Tanggal Bayar</label>
                             <input type="date" name="tanggal_bayar" value="{{ now()->format('Y-m-d') }}" required
-                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
                         </div>
                         <div>
                             <label class="mb-1 block text-xs font-medium text-slate-500">Jumlah Bayar</label>
                             <input type="number" step="0.01" min="1" max="{{ $sale->receivable->sisa }}" name="jumlah_bayar"
                                 value="{{ $sale->receivable->sisa }}" required
-                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-xs font-medium text-slate-500">No Bukti</label>
+                            <input type="text" name="no_bukti" maxlength="100" placeholder="Opsional"
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
                         </div>
                         <div>
                             <label class="mb-1 block text-xs font-medium text-slate-500">Metode</label>
                             <select name="metode" required
-                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
                                 <option value="tunai">Tunai</option>
                                 <option value="transfer">Transfer</option>
                             </select>
                         </div>
-                        <button type="submit" class="w-full rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700">Simpan Pembayaran</button>
+                        <x-bukti-input prefix="pelunasan" />
+                        <button type="submit" class="w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">Simpan Pembayaran</button>
                     </form>
                 </div>
             @endif
 
-            @if ($sale->receivable && $sale->receivable->payments->isNotEmpty())
-                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            @if ($dpJumlah > 0 || ($sale->receivable && $sale->receivable->payments->isNotEmpty()))
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                     <h3 class="mb-4 text-base font-semibold text-slate-800">Riwayat Pembayaran</h3>
                     <div class="space-y-3 text-sm">
-                        @foreach ($sale->receivable->payments as $payment)
+                        @if ($dpJumlah > 0)
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-slate-700">{{ $sale->tanggal?->format('d/m/Y') }}</p>
+                                    <p class="text-xs capitalize text-slate-400">{{ $sale->metode_bayar === 'transfer' ? 'transfer' : 'tunai' }} (DP awal)</p>
+                                </div>
+                                <span class="font-medium text-slate-800">Rp {{ number_format($dpJumlah, 0, ',', '.') }}</span>
+                            </div>
+                        @endif
+                        @foreach ($sale->receivable?->payments ?? [] as $payment)
                             <div class="flex items-center justify-between">
                                 <div>
                                     <p class="text-slate-700">{{ $payment->tanggal_bayar?->format('d/m/Y') }}</p>
                                     <p class="text-xs capitalize text-slate-400">{{ $payment->metode }}</p>
+                                    <x-bukti-links :payment="$payment" />
                                 </div>
                                 <div class="flex items-center gap-3">
                                     <span class="font-medium text-slate-800">Rp {{ number_format($payment->jumlah_bayar, 0, ',', '.') }}</span>
@@ -161,3 +189,20 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const toggle = document.getElementById('togglePelunasan');
+        const form = document.getElementById('pelunasanForm');
+        if (toggle && form) {
+            toggle.addEventListener('click', function () {
+                form.classList.toggle('hidden');
+                if (!form.classList.contains('hidden')) {
+                    form.querySelector('input[name="jumlah_bayar"]')?.focus();
+                }
+            });
+        }
+    })();
+</script>
+@endpush

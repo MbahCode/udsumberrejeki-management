@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Payment extends Model
 {
-    use HasFactory;
+    use HasAttachments, HasFactory;
 
     protected $fillable = [
         'ref_type',
@@ -19,6 +19,9 @@ class Payment extends Model
         'jumlah_bayar',
         'metode',
         'no_bukti',
+        'bukti_nota_path',
+        'bukti_bayar_path',
+        'screenshot_transfer_path',
         'diterima_oleh',
         'keterangan',
         'user_id',
@@ -32,5 +35,28 @@ class Payment extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function getBuktiNotaUrlAttribute(): ?string
+    {
+        return $this->attachmentUrl('bukti_nota')
+            ?? ($this->bukti_nota_path ? asset('storage/'.$this->bukti_nota_path) : null);
+    }
+
+    public function getBuktiBayarUrlAttribute(): ?string
+    {
+        return $this->attachmentUrl('bukti_bayar')
+            ?? ($this->bukti_bayar_path ? asset('storage/'.$this->bukti_bayar_path) : null);
+    }
+
+    public function getScreenshotTransferUrlAttribute(): ?string
+    {
+        return $this->attachmentUrl('screenshot_transfer')
+            ?? ($this->screenshot_transfer_path ? asset('storage/'.$this->screenshot_transfer_path) : null);
+    }
+
+    public function getBuktiLengkapAttribute(): bool
+    {
+        return $this->bukti_nota_url && $this->bukti_bayar_url && $this->screenshot_transfer_url;
     }
 }

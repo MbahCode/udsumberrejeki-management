@@ -32,7 +32,7 @@
                     @foreach ($element as $page => $url)
                         @if ($page == $paginator->currentPage())
                             <span aria-current="page"
-                                class="inline-flex min-w-[32px] items-center justify-center rounded-lg bg-teal-600 px-2.5 py-1.5 text-xs font-medium text-white">{{ $page }}</span>
+                                class="inline-flex min-w-[32px] items-center justify-center rounded-lg bg-brand-600 px-2.5 py-1.5 text-xs font-medium text-white">{{ $page }}</span>
                         @else
                             <a href="{{ $url }}"
                                 class="inline-flex min-w-[32px] items-center justify-center rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-600 transition hover:bg-slate-50">{{ $page }}</a>

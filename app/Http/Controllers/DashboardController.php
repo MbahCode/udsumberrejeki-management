@@ -11,6 +11,7 @@ use App\Services\FinanceService;
 use App\Services\ProductCatalogService;
 use App\Services\StockKrosokService;
 use App\Services\StockProductService;
+use Illuminate\Support\Carbon;
 
 class DashboardController extends Controller
 {
@@ -55,11 +56,19 @@ class DashboardController extends Controller
             ->limit(6)
             ->get();
 
-        $salesChart = Sale::whereDate('tanggal', '>=', now()->subDays(6))
+        $hari = collect(range(6, 0))->map(fn (int $i): Carbon => now()->subDays($i)->startOfDay());
+        $namaHari = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+        $salesByDate = Sale::whereDate('tanggal', '>=', now()->subDays(6)->toDateString())
             ->groupBy('tanggal')
             ->selectRaw('DATE(tanggal) as date, SUM(total) as total')
-            ->orderBy('date')
-            ->get();
+            ->pluck('total', 'date');
+
+        $salesChart = $hari->map(fn ($d) => [
+            'label' => $namaHari[$d->dayOfWeek],
+            'tanggal' => $d->format('d/m'),
+            'total' => (float) ($salesByDate[$d->toDateString()] ?? 0),
+        ]);
 
         $uangMasukBulanIni = (float) CashTransaction::where('tipe', 'masuk')
             ->whereYear('tanggal', now()->year)
@@ -71,13 +80,20 @@ class DashboardController extends Controller
             ->whereMonth('tanggal', now()->month)
             ->sum('jumlah');
 
-        $cashChart = CashTransaction::whereDate('tanggal', '>=', now()->subDays(6))
+        $cashByDate = CashTransaction::whereDate('tanggal', '>=', now()->subDays(6)->toDateString())
             ->groupBy('tanggal')
             ->selectRaw('DATE(tanggal) as date')
             ->selectRaw("SUM(CASE WHEN tipe = 'masuk' THEN jumlah ELSE 0 END) as masuk")
             ->selectRaw("SUM(CASE WHEN tipe = 'keluar' THEN jumlah ELSE 0 END) as keluar")
-            ->orderBy('date')
-            ->get();
+            ->get()
+            ->keyBy('date');
+
+        $cashChart = $hari->map(fn ($d) => [
+            'label' => $namaHari[$d->dayOfWeek],
+            'tanggal' => $d->format('d/m'),
+            'masuk' => (float) ($cashByDate->get($d->toDateString())?->masuk ?? 0),
+            'keluar' => (float) ($cashByDate->get($d->toDateString())?->keluar ?? 0),
+        ]);
 
         $recentProductions = Production::query()
             ->latest('tanggal_produksi')

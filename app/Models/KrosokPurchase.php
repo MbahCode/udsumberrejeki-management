@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class KrosokPurchase extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasAttachments, HasFactory, SoftDeletes;
 
     protected $fillable = [
         'supplier_id',

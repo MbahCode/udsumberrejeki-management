@@ -8,81 +8,97 @@ use App\Models\Product;
 use App\Models\Production;
 use App\Models\Sale;
 use App\Models\Supplier;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 
 class CodeGeneratorService
 {
     public function generatePetaniCode(): string
     {
-        $yearMonth = now()->format('Ym');
-        $lastPetani = Petani::where('kode', 'like', "PTN-{$yearMonth}-%")
-            ->orderByDesc('id')
-            ->first();
+        $prefix = 'PTN-'.now()->format('Ym').'-';
 
-        if ($lastPetani) {
-            $lastNumber = (int) substr($lastPetani->kode, -3);
-            $newNumber = $lastNumber + 1;
-        } else {
-            $newNumber = 1;
-        }
-
-        return sprintf('PTN-%s-%03d', $yearMonth, $newNumber);
+        return $prefix.sprintf('%03d', $this->nextNumber(Petani::class, 'kode', $prefix));
     }
 
     public function generateSupplierCode(): string
     {
-        $lastSupplier = Supplier::orderByDesc('id')->first();
-        $newNumber = $lastSupplier ? ((int) substr($lastSupplier->kode, -3)) + 1 : 1;
-
-        return sprintf('SUP-%03d', $newNumber);
+        return 'SUP-'.sprintf('%03d', $this->nextNumber(Supplier::class, 'kode', 'SUP-'));
     }
 
     public function generateCustomerCode(): string
     {
-        $lastCustomer = Customer::orderByDesc('id')->first();
-        $newNumber = $lastCustomer ? ((int) substr($lastCustomer->kode, -3)) + 1 : 1;
-
-        return sprintf('CUST-%03d', $newNumber);
+        return 'CUST-'.sprintf('%03d', $this->nextNumber(Customer::class, 'kode', 'CUST-'));
     }
 
     public function generateProductCode(): string
     {
-        $lastProduct = Product::orderByDesc('id')->first();
-        $newNumber = $lastProduct ? ((int) substr($lastProduct->kode, -3)) + 1 : 1;
-
-        return sprintf('PROD-%03d', $newNumber);
+        return 'PROD-'.sprintf('%03d', $this->nextNumber(Product::class, 'kode', 'PROD-'));
     }
 
     public function generateInvoiceCode(): string
     {
-        $dateCode = now()->format('Ymd');
-        $lastSale = Sale::where('kode_invoice', 'like', "INV-{$dateCode}-%")
-            ->orderByDesc('id')
-            ->first();
+        $prefix = 'INV-'.now()->format('Ymd').'-';
 
-        if ($lastSale) {
-            $lastNumber = (int) substr($lastSale->kode_invoice, -3);
-            $newNumber = $lastNumber + 1;
-        } else {
-            $newNumber = 1;
-        }
-
-        return sprintf('INV-%s-%03d', $dateCode, $newNumber);
+        return $prefix.sprintf('%03d', $this->nextNumber(Sale::class, 'kode_invoice', $prefix));
     }
 
     public function generateBatchCode(): string
     {
-        $dateCode = now()->format('Ymd');
-        $lastProduction = Production::where('kode_batch', 'like', "BATCH-{$dateCode}-%")
-            ->orderByDesc('id')
-            ->first();
+        $prefix = 'BATCH-'.now()->format('Ymd').'-';
 
-        if ($lastProduction) {
-            $lastNumber = (int) substr($lastProduction->kode_batch, -3);
-            $newNumber = $lastNumber + 1;
-        } else {
-            $newNumber = 1;
+        return $prefix.sprintf('%03d', $this->nextNumber(Production::class, 'kode_batch', $prefix));
+    }
+
+    /**
+     * Jalankan sebuah operasi pembuatan record dan ulangi otomatis bila
+     * terjadi benturan kode unik (mis. dua request membuat kode bersamaan).
+     */
+    public function withRetry(callable $callback, int $maxAttempts = 5): mixed
+    {
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                return $callback();
+            } catch (QueryException $e) {
+                if ($attempt >= $maxAttempts || ! $this->isDuplicateEntry($e)) {
+                    throw $e;
+                }
+
+                usleep(50_000 * $attempt);
+            }
+        }
+    }
+
+    /**
+     * Nomor urut berikutnya berdasarkan nomor terbesar yang pernah dipakai,
+     * termasuk record yang sudah di-soft-delete agar kode tidak dipakai ulang.
+     *
+     * @param  class-string<Model>  $modelClass
+     */
+    private function nextNumber(string $modelClass, string $column, string $prefix): int
+    {
+        $codes = $modelClass::withTrashed()
+            ->where($column, 'like', $prefix.'%')
+            ->pluck($column);
+
+        $max = 0;
+        foreach ($codes as $code) {
+            if (preg_match('/(\d+)$/', (string) $code, $matches)) {
+                $max = max($max, (int) $matches[1]);
+            }
         }
 
-        return sprintf('BATCH-%s-%03d', $dateCode, $newNumber);
+        return $max + 1;
+    }
+
+    private function isDuplicateEntry(QueryException $e): bool
+    {
+        $sqlState = $e->errorInfo[0] ?? null;
+        $driverCode = $e->errorInfo[1] ?? null;
+        $message = $e->getMessage();
+
+        return $sqlState === '23000'
+            || $driverCode === 1062
+            || str_contains($message, 'Duplicate entry')
+            || str_contains($message, 'UNIQUE constraint failed');
     }
 }

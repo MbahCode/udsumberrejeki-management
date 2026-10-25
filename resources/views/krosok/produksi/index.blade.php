@@ -5,7 +5,7 @@
 
 @section('actions')
     <a href="{{ route('krosok.produksi.create') }}"
-        class="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-700">
+        class="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700">
         <x-icon name="plus" class="h-4 w-4" />
         <span>Tambah Produksi</span>
     </a>
@@ -16,9 +16,9 @@
         <form method="GET" action="{{ route('krosok.produksi.index') }}" data-live-search class="flex flex-wrap items-end gap-2">
             @include('partials.search-input', ['placeholder' => 'Cari kode batch / keterangan...'])
             <input type="date" name="tanggal_dari" value="{{ request('tanggal_dari') }}"
-                class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
+                class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
             <input type="date" name="tanggal_sampai" value="{{ request('tanggal_sampai') }}"
-                class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
+                class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
             <button type="submit" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Filter</button>
             <a href="{{ route('krosok.produksi.index') }}" class="px-2 py-2 text-sm text-slate-500 hover:text-slate-700">Reset</a>
         </form>
@@ -66,7 +66,7 @@
                             <td class="whitespace-nowrap px-5 py-3 text-right text-slate-700">{{ number_format($production->hasil_halus_ball, 0, ',', '.') }} ball</td>
                             <td class="whitespace-nowrap px-5 py-3 text-center">
                                 <div class="flex items-center justify-center gap-3">
-                                    <a href="{{ route('krosok.produksi.show', $production) }}" class="text-teal-600 hover:text-teal-800">Detail</a>
+                                    <a href="{{ route('krosok.produksi.show', $production) }}" class="text-brand-600 hover:text-brand-800">Detail</a>
                                     <a href="{{ route('krosok.produksi.edit', $production) }}" class="text-slate-600 hover:text-slate-800">Edit</a>
                                     <form action="{{ route('krosok.produksi.destroy', $production) }}" method="POST"
                                         onsubmit="return confirm('Hapus data produksi ini?')">

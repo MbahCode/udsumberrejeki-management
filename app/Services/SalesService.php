@@ -12,12 +12,13 @@ class SalesService
     public function __construct(
         protected StockProductService $stockProductService,
         protected CodeGeneratorService $codeGenerator,
-        protected FinanceService $financeService
+        protected FinanceService $financeService,
+        protected AttachmentService $attachmentService
     ) {}
 
     public function createSale(array $data): Sale
     {
-        return DB::transaction(function () use ($data) {
+        return $this->codeGenerator->withRetry(fn () => DB::transaction(function () use ($data) {
             $kodeInvoice = $this->codeGenerator->generateInvoiceCode();
             $totals = $this->calculateTotals($data);
 
@@ -27,7 +28,7 @@ class SalesService
             $this->syncFinance($sale, $data, $totals);
 
             return $sale->load(['customer', 'items.product', 'receivable']);
-        });
+        }));
     }
 
     public function updateSale(Sale $sale, array $data): Sale
@@ -72,6 +73,7 @@ class SalesService
             }
 
             $this->reverseSale($sale);
+            $this->attachmentService->deleteAll($sale);
             $sale->delete();
         });
     }
@@ -169,7 +171,7 @@ class SalesService
             $this->financeService->createReceivable($sale);
         }
 
-        if ($data['metode_bayar'] === 'tunai') {
+        if ($data['metode_bayar'] === 'tunai' && $totals['total'] > 0) {
             $this->financeService->createCashTransaction(
                 'masuk',
                 'penjualan_tunai',
@@ -180,7 +182,7 @@ class SalesService
                 $data['tanggal'],
                 "Penjualan tunai {$sale->kode_invoice}"
             );
-        } elseif ($data['metode_bayar'] === 'transfer') {
+        } elseif ($data['metode_bayar'] === 'transfer' && $totals['total'] > 0) {
             $this->financeService->createCashTransaction(
                 'masuk',
                 'penjualan_transfer',

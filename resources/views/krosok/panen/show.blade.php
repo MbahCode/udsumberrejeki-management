@@ -81,6 +81,7 @@
                                 <div>
                                     <p class="text-slate-700">{{ $payment->tanggal_bayar?->format('d/m/Y') }}</p>
                                     <p class="text-xs capitalize text-slate-400">{{ $payment->metode }}</p>
+                                    <x-bukti-links :payment="$payment" />
                                 </div>
                                 <div class="flex items-center gap-3">
                                     <span class="font-medium text-slate-800">Rp {{ number_format($payment->jumlah_bayar, 0, ',', '.') }}</span>
@@ -97,7 +98,7 @@
             @endif
 
             <a href="{{ route('utang-piutang.index') }}"
-                class="block rounded-2xl border border-slate-200 bg-white p-4 text-center text-sm font-medium text-teal-600 shadow-sm hover:text-teal-700">
+                class="block rounded-2xl border border-slate-200 bg-white p-4 text-center text-sm font-medium text-brand-600 shadow-sm hover:text-brand-700">
                 Kelola pembayaran di Utang & Piutang
             </a>
         </div>

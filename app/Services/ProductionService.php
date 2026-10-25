@@ -25,7 +25,7 @@ class ProductionService
      */
     public function createSimpleProduction(array $data): Production
     {
-        return DB::transaction(function () use ($data) {
+        return $this->codeGenerator->withRetry(fn () => DB::transaction(function () use ($data) {
             $kodeBatch = $this->codeGenerator->generateBatchCode();
 
             $production = Production::create([
@@ -34,6 +34,7 @@ class ProductionService
                 'total_kg_pakai' => (float) ($data['total_kg_pakai'] ?? 0),
                 'hasil_kotak_pcs' => (int) ($data['hasil_kotak_pcs'] ?? 0),
                 'hasil_halus_ball' => (int) ($data['hasil_halus_ball'] ?? 0),
+                'hasil_zak' => (int) ($data['hasil_zak'] ?? 0),
                 'susut_kg' => $data['susut_kg'] ?? 0,
                 'keterangan' => $data['keterangan'] ?? null,
                 'user_id' => auth()->id(),
@@ -42,7 +43,7 @@ class ProductionService
             $this->applySimpleProductionEffects($production);
 
             return $production->load(['krosokItems', 'outputs.product', 'user']);
-        });
+        }));
     }
 
     public function updateSimpleProduction(Production $production, array $data): Production
@@ -55,6 +56,7 @@ class ProductionService
                 'total_kg_pakai' => (float) ($data['total_kg_pakai'] ?? 0),
                 'hasil_kotak_pcs' => (int) ($data['hasil_kotak_pcs'] ?? 0),
                 'hasil_halus_ball' => (int) ($data['hasil_halus_ball'] ?? 0),
+                'hasil_zak' => (int) ($data['hasil_zak'] ?? 0),
                 'keterangan' => $data['keterangan'] ?? null,
             ]);
 
@@ -188,7 +190,7 @@ class ProductionService
 
     public function createProduction(array $data): Production
     {
-        return DB::transaction(function () use ($data) {
+        return $this->codeGenerator->withRetry(fn () => DB::transaction(function () use ($data) {
             // 1. Generate kode batch
             $kodeBatch = $this->codeGenerator->generateBatchCode();
 
@@ -208,6 +210,7 @@ class ProductionService
                 'total_kg_pakai' => $totalKgPakai,
                 'hasil_kotak_pcs' => $data['hasil_kotak_pcs'] ?? 0,
                 'hasil_halus_ball' => $data['hasil_halus_ball'] ?? 0,
+                'hasil_zak' => $data['hasil_zak'] ?? 0,
                 'susut_kg' => $data['susut_kg'] ?? 0,
                 'keterangan' => $data['keterangan'] ?? null,
                 'user_id' => auth()->id(),
@@ -256,7 +259,7 @@ class ProductionService
             }
 
             return $production->load(['krosokItems', 'outputs.product', 'user']);
-        });
+        }));
     }
 
     public function getAvailableKrosokSources()

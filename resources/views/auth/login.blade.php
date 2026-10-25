@@ -16,7 +16,7 @@
                 {{-- Form panel --}}
                 <div class="order-1 p-8 sm:p-10 lg:p-12">
                     <div class="mb-8 flex items-center gap-3">
-                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500 text-white shadow-lg shadow-teal-500/30">
+                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-500 text-white shadow-lg shadow-brand-500/30">
                             <x-icon name="droplet" class="h-6 w-6" />
                         </span>
                         <div class="leading-tight">
@@ -45,23 +45,23 @@
                             <label for="email" class="mb-1.5 block text-sm font-medium text-slate-700">Email</label>
                             <input type="email" name="email" id="email" value="{{ old('email') }}" required autofocus
                                 autocomplete="username"
-                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 transition focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
                         </div>
 
                         <div>
                             <label for="password" class="mb-1.5 block text-sm font-medium text-slate-700">Password</label>
                             <input type="password" name="password" id="password" required autocomplete="current-password"
-                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 transition focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
                         </div>
 
                         <label class="flex items-center gap-2 text-sm text-slate-600">
                             <input type="checkbox" name="remember" value="1"
-                                class="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500">
+                                class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500">
                             Ingat saya
                         </label>
 
                         <button type="submit"
-                            class="w-full rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+                            class="w-full rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500/40">
                             Masuk
                         </button>
                     </form>
@@ -70,14 +70,14 @@
                 {{-- Decorative panel --}}
                 <div class="relative order-2 hidden overflow-hidden bg-slate-900 p-10 lg:flex lg:flex-col lg:justify-center">
                     {{-- geometric accents --}}
-                    <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full border border-teal-400/20"></div>
-                    <div class="pointer-events-none absolute -right-6 top-24 h-32 w-32 rounded-2xl bg-teal-500/10"></div>
-                    <div class="pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-teal-500/10"></div>
+                    <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full border border-brand-400/20"></div>
+                    <div class="pointer-events-none absolute -right-6 top-24 h-32 w-32 rounded-2xl bg-brand-500/10"></div>
+                    <div class="pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-brand-500/10"></div>
                     <div class="pointer-events-none absolute bottom-16 right-12 h-20 w-20 rotate-12 rounded-xl border border-white/10"></div>
 
                     <div class="relative">
-                        <span class="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-xs font-medium text-teal-300">
-                            <span class="h-1.5 w-1.5 rounded-full bg-teal-400"></span>
+                        <span class="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-xs font-medium text-brand-300">
+                            <span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span>
                             Sistem Terintegrasi
                         </span>
 
@@ -94,7 +94,7 @@
                                 'Utang dan piutang lebih mudah dipantau.',
                             ] as $benefit)
                                 <li class="flex items-start gap-3">
-                                    <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-500/20 text-teal-300">
+                                    <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-500/20 text-brand-300">
                                         <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M4.5 12.75l6 6 9-13.5" />
                                         </svg>

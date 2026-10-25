@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Attachment;
 use App\Models\CashTransaction;
 use App\Models\KrosokHarvest;
 use App\Models\KrosokPurchase;
@@ -9,10 +10,16 @@ use App\Models\Payable;
 use App\Models\Payment;
 use App\Models\Receivable;
 use App\Models\Sale;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class FinanceService
 {
+    public function __construct(
+        protected AttachmentService $attachmentService
+    ) {}
+
     public function createReceivable(Sale $sale): Receivable
     {
         return Receivable::create([
@@ -67,6 +74,8 @@ class FinanceService
                 'keterangan' => $data['keterangan'] ?? null,
                 'user_id' => auth()->id(),
             ]);
+
+            $this->attachPaymentFiles($payment, $data);
 
             // Update receivable
             $receivable->terbayar += $data['jumlah_bayar'];
@@ -127,6 +136,8 @@ class FinanceService
                 'keterangan' => $data['keterangan'] ?? null,
                 'user_id' => auth()->id(),
             ]);
+
+            $this->attachPaymentFiles($payment, $data);
 
             // Update payable
             $payable->terbayar += $data['jumlah_bayar'];
@@ -204,6 +215,14 @@ class FinanceService
     public function deletePayment(Payment $payment): void
     {
         DB::transaction(function () use ($payment) {
+            foreach (['bukti_nota_path', 'bukti_bayar_path', 'screenshot_transfer_path'] as $field) {
+                if ($payment->{$field}) {
+                    Storage::disk('public')->delete($payment->{$field});
+                }
+            }
+
+            $this->attachmentService->deleteAll($payment);
+
             if ($payment->ref_type === 'receivable') {
                 $receivable = Receivable::findOrFail($payment->ref_id);
 
@@ -259,6 +278,24 @@ class FinanceService
 
             $payment->delete();
         });
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function attachPaymentFiles(Payment $payment, array $data): void
+    {
+        $files = [];
+
+        foreach (array_keys(Attachment::JENIS) as $jenis) {
+            $files[$jenis] = ($data[$jenis] ?? null) instanceof UploadedFile ? $data[$jenis] : null;
+        }
+
+        if (array_filter($files) === []) {
+            return;
+        }
+
+        $this->attachmentService->syncPaymentBukti($payment, $files);
     }
 
     public function getCashBalance(?string $rekening = null): float

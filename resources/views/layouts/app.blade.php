@@ -13,6 +13,12 @@
             'active' => 'krosok.panen.*',
         ],
         [
+            'label' => 'Pembelian Krosok',
+            'icon' => 'truck',
+            'url' => route('krosok.pembelian.index'),
+            'active' => 'krosok.pembelian.*',
+        ],
+        [
             'label' => 'Produksi Garam',
             'icon' => 'cog',
             'url' => route('krosok.produksi.index'),
@@ -23,6 +29,12 @@
             'icon' => 'archive',
             'url' => route('krosok.stok.index'),
             'active' => 'krosok.stok.*',
+        ],
+        [
+            'label' => 'Stok Produk Jadi',
+            'icon' => 'cube',
+            'url' => route('produk-jadi.stok.index'),
+            'active' => 'produk-jadi.*',
         ],
         [
             'label' => 'Penjualan',
@@ -51,16 +63,30 @@
                 ['label' => 'Laporan Utang & Piutang', 'icon' => 'document', 'url' => route('laporan.utang-piutang'), 'active' => 'laporan.utang-piutang*'],
             ],
         ],
+        [
+            'label' => 'Master Data',
+            'icon' => 'collection',
+            'active' => 'master.*',
+            'items' => [
+                ['label' => 'Petani', 'icon' => 'user-group', 'url' => route('master.petani.index'), 'active' => 'master.petani.*'],
+                ['label' => 'Supplier', 'icon' => 'truck', 'url' => route('master.supplier.index'), 'active' => 'master.supplier.*'],
+                ['label' => 'Customer', 'icon' => 'users', 'url' => route('master.customer.index'), 'active' => 'master.customer.*'],
+                ['label' => 'Produk', 'icon' => 'cube', 'url' => route('master.produk.index'), 'active' => 'master.produk.*'],
+            ],
+        ],
     ];
 
     $sectionLabel = match (true) {
         request()->routeIs('krosok.panen.*') => 'Panen Garam Krosok',
+        request()->routeIs('krosok.pembelian.*') => 'Pembelian Krosok',
         request()->routeIs('krosok.produksi.*') => 'Produksi Garam',
         request()->routeIs('krosok.stok.*') => 'Stok Garam',
+        request()->routeIs('produk-jadi.*') => 'Stok Produk Jadi',
         request()->routeIs('penjualan.*') => 'Penjualan',
         request()->routeIs('keuangan.kas.*') => 'Keuangan',
         request()->routeIs('utang-piutang.*') => 'Utang & Piutang',
         request()->routeIs('laporan.*') => 'Laporan',
+        request()->routeIs('master.*') => 'Master Data',
         default => null,
     };
 @endphp
@@ -75,21 +101,21 @@
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-slate-100 text-slate-700 antialiased">
+<body class="bg-surface-50 text-slate-700 antialiased">
     <div class="min-h-screen lg:flex">
         {{-- Sidebar --}}
-        <aside id="sidebar"
-            class="fixed inset-y-0 left-0 z-40 w-60 -translate-x-full bg-slate-900 text-slate-300 transition-transform duration-200 ease-out lg:static lg:translate-x-0 lg:shrink-0">
-            <div class="flex h-full flex-col">
-                {{-- Brand --}}
-                <div class="flex items-center gap-3 px-5 py-5">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500 text-white shadow-lg shadow-teal-500/30">
-                        <x-icon name="droplet" class="h-6 w-6" />
-                    </span>
-                    <div class="leading-tight">
-                        <p class="text-sm font-semibold tracking-wide text-white">UD. SUMBER REJEKI</p>
-                        <p class="text-[11px] text-slate-400">Manajemen Garam</p>
-                    </div>
+            <aside id="sidebar"
+                class="fixed inset-y-0 left-0 z-40 w-60 -translate-x-full bg-gradient-to-b from-navy-800 to-navy-950 text-slate-300 transition-transform duration-200 ease-out lg:static lg:translate-x-0 lg:shrink-0">
+                <div class="flex h-full flex-col">
+                    {{-- Brand --}}
+                    <div class="flex items-center gap-3 px-5 py-5">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-sky-500 text-white shadow-lg shadow-brand-500/30">
+                            <x-icon name="droplet" class="h-6 w-6" />
+                        </span>
+                        <div class="leading-tight">
+                            <p class="text-sm font-semibold tracking-wide text-white">UD. SUMBER REJEKI</p>
+                            <p class="text-[11px] text-brand-200/80">Manajemen Garam</p>
+                        </div>
                     <button type="button" data-sidebar-close class="ml-auto text-slate-400 hover:text-white lg:hidden">
                         <x-icon name="close" class="h-5 w-5" />
                     </button>
@@ -100,7 +126,7 @@
                     @foreach ($nav as $index => $group)
                         @if (empty($group['items']))
                             <a href="{{ $group['url'] }}"
-                                class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs($group['active']) ? 'bg-teal-500/15 text-teal-300' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                                class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs($group['active']) ? 'bg-brand-500/20 text-brand-100' : 'text-slate-300 hover:bg-navy-700/60 hover:text-white' }}">
                                 <x-icon :name="$group['icon']" class="h-5 w-5 shrink-0" />
                                 <span>{{ $group['label'] }}</span>
                             </a>
@@ -108,7 +134,7 @@
                             @php $groupOpen = request()->routeIs($group['active']); @endphp
                             <div>
                                 <button type="button" data-nav-toggle="nav-group-{{ $index }}"
-                                    class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition {{ $groupOpen ? 'text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}"
+                                    class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition {{ $groupOpen ? 'text-white' : 'text-slate-300 hover:bg-navy-700/60 hover:text-white' }}"
                                     aria-expanded="{{ $groupOpen ? 'true' : 'false' }}">
                                     <x-icon :name="$group['icon']" class="h-5 w-5 shrink-0" />
                                     <span class="flex-1 text-left">{{ $group['label'] }}</span>
@@ -117,7 +143,7 @@
                                 <div id="nav-group-{{ $index }}" class="{{ $groupOpen ? '' : 'hidden' }} mt-1 space-y-0.5 pl-6">
                                     @foreach ($group['items'] as $item)
                                         <a href="{{ $item['url'] }}"
-                                            class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition {{ request()->routeIs($item['active']) ? 'bg-teal-500/15 font-medium text-teal-300' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                                            class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition {{ request()->routeIs($item['active']) ? 'bg-brand-500/20 font-medium text-brand-100' : 'text-slate-400 hover:bg-navy-700/60 hover:text-white' }}">
                                             <x-icon :name="$item['icon']" class="h-4 w-4 shrink-0" />
                                             <span>{{ $item['label'] }}</span>
                                         </a>
@@ -143,7 +169,7 @@
 
                 {{-- Breadcrumb --}}
                 <nav class="flex min-w-0 items-center gap-2 text-sm" aria-label="Breadcrumb">
-                    <a href="{{ route('dashboard') }}" class="flex items-center gap-1 text-slate-400 hover:text-teal-600">
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-1 text-slate-400 hover:text-brand-600">
                         <x-icon name="home" class="h-4 w-4" />
                         <span class="hidden sm:inline">Dashboard</span>
                     </a>
@@ -158,12 +184,12 @@
                 {{-- User --}}
                 <div class="relative ml-auto" data-user-menu>
                     <button type="button" data-user-menu-toggle aria-expanded="false"
-                        class="flex items-center gap-3 rounded-xl px-2 py-1 transition hover:bg-slate-50">
+                        class="flex items-center gap-3 rounded-xl px-2 py-1 transition hover:bg-brand-50/70">
                         <div class="hidden text-right sm:block">
                             <p class="text-sm font-medium leading-tight text-slate-700">{{ auth()->user()?->name }}</p>
                             <p class="text-xs capitalize leading-tight text-slate-400">{{ auth()->user()?->role ?? 'pengguna' }}</p>
                         </div>
-                        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-teal-100 text-sm font-semibold text-teal-700">
+                        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-100 to-sky-100 text-sm font-semibold text-brand-700 ring-1 ring-brand-200/60">
                             {{ strtoupper(substr(auth()->user()?->name ?? 'U', 0, 1)) }}
                         </span>
                         <x-icon name="chevron-down" class="hidden h-4 w-4 text-slate-400 sm:block" />
@@ -193,18 +219,18 @@
             </header>
 
             {{-- Content --}}
-            <main class="flex-1 bg-slate-100 px-4 py-6 sm:px-6">
-                <div class="mx-auto max-w-7xl">
+            <main class="flex-1 bg-surface-50 px-4 py-6 sm:px-6 lg:px-8">
+                <div class="mx-auto w-full max-w-screen-2xl">
                     {{-- Page title --}}
                     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-                        <div>
-                            <h1 class="text-2xl font-semibold tracking-tight text-slate-800">@yield('title', 'Dashboard')</h1>
+                        <div class="min-w-0">
+                            <h1 class="text-xl font-semibold tracking-tight text-slate-800 sm:text-2xl">@yield('title', 'Dashboard')</h1>
                             @hasSection('subtitle')
                                 <p class="mt-1 text-sm text-slate-500">@yield('subtitle')</p>
                             @endif
                         </div>
                         @hasSection('actions')
-                            <div class="flex items-center gap-2">@yield('actions')</div>
+                            <div class="flex flex-wrap items-center gap-2">@yield('actions')</div>
                         @endif
                     </div>
 

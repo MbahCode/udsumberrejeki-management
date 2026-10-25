@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Penjualan;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StorePaymentRequest;
 use App\Models\Customer;
 use App\Models\Sale;
 use App\Services\CodeGeneratorService;
@@ -11,6 +12,7 @@ use App\Services\ProductCatalogService;
 use App\Services\SalesService;
 use App\Services\StockProductService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class PenjualanController extends Controller
 {
@@ -79,14 +81,9 @@ class PenjualanController extends Controller
 
         $subtotal = $validated['jumlah'] * $validated['harga_jual'];
         $diskon = min($validated['diskon'] ?? 0, $subtotal);
-        $total = $subtotal - $diskon;
-        $dibayar = min($validated['dibayar'] ?? 0, $total);
+        $total = max($subtotal - $diskon, 0);
 
-        $metode = match (true) {
-            $dibayar >= $total => 'tunai',
-            $dibayar <= 0 => 'utang',
-            default => 'campuran',
-        };
+        $payment = $this->resolvePayment($validated, $total);
 
         try {
             $sale = $this->salesService->createSale([
@@ -100,9 +97,9 @@ class PenjualanController extends Controller
                     'diskon_item' => 0,
                 ]],
                 'diskon' => $diskon,
-                'metode_bayar' => $metode,
-                'dp_jumlah' => $dibayar,
-                'dp_rekening' => 'kas',
+                'metode_bayar' => $payment['metode'],
+                'dp_jumlah' => $payment['dibayar'],
+                'dp_rekening' => $payment['rekening'],
                 'jatuh_tempo' => $validated['jatuh_tempo'] ?? null,
                 'catatan' => $validated['catatan'] ?? null,
             ]);
@@ -140,14 +137,9 @@ class PenjualanController extends Controller
 
         $subtotal = $validated['jumlah'] * $validated['harga_jual'];
         $diskon = min($validated['diskon'] ?? 0, $subtotal);
-        $total = $subtotal - $diskon;
-        $dibayar = min($validated['dibayar'] ?? 0, $total);
+        $total = max($subtotal - $diskon, 0);
 
-        $metode = match (true) {
-            $dibayar >= $total => 'tunai',
-            $dibayar <= 0 => 'utang',
-            default => 'campuran',
-        };
+        $payment = $this->resolvePayment($validated, $total);
 
         try {
             $this->salesService->updateSale($sale, [
@@ -161,9 +153,9 @@ class PenjualanController extends Controller
                     'diskon_item' => 0,
                 ]],
                 'diskon' => $diskon,
-                'metode_bayar' => $metode,
-                'dp_jumlah' => $dibayar,
-                'dp_rekening' => 'kas',
+                'metode_bayar' => $payment['metode'],
+                'dp_jumlah' => $payment['dibayar'],
+                'dp_rekening' => $payment['rekening'],
                 'jatuh_tempo' => $validated['jatuh_tempo'] ?? null,
                 'catatan' => $validated['catatan'] ?? null,
             ]);
@@ -182,15 +174,8 @@ class PenjualanController extends Controller
         return view('penjualan.show', compact('sale'));
     }
 
-    public function bayar(Request $request, Sale $sale)
+    public function bayar(StorePaymentRequest $request, Sale $sale)
     {
-        $validated = $request->validate([
-            'tanggal_bayar' => 'required|date',
-            'jumlah_bayar' => 'required|numeric|min:1',
-            'metode' => 'required|in:tunai,transfer',
-            'keterangan' => 'nullable|string',
-        ]);
-
         $receivable = $sale->receivable;
 
         if (! $receivable || $receivable->sisa <= 0) {
@@ -198,7 +183,7 @@ class PenjualanController extends Controller
         }
 
         try {
-            $this->financeService->payReceivable($receivable->id, $validated);
+            $this->financeService->payReceivable($receivable->id, $request->validated());
 
             return back()->with('success', 'Pembayaran berhasil dicatat');
         } catch (\Exception $e) {
@@ -244,9 +229,42 @@ class PenjualanController extends Controller
             'harga_jual' => 'required|numeric|min:0',
             'diskon' => 'nullable|numeric|min:0',
             'dibayar' => 'nullable|numeric|min:0',
+            'metode_bayar' => 'nullable|in:tunai,transfer',
             'jatuh_tempo' => 'nullable|date',
             'catatan' => 'nullable|string',
         ]);
+    }
+
+    /**
+     * Tentukan metode, jumlah bayar, dan rekening dari input pengguna.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array{metode: string, dibayar: float, rekening: string}
+     */
+    private function resolvePayment(array $validated, float $total): array
+    {
+        $dibayar = round((float) ($validated['dibayar'] ?? 0), 2);
+        $pilihan = $validated['metode_bayar'] ?? 'tunai';
+        $rekening = $pilihan === 'transfer' ? 'bank' : 'kas';
+
+        if ($dibayar > $total + 0.001) {
+            throw ValidationException::withMessages([
+                'dibayar' => 'Jumlah dibayar tidak boleh melebihi total tagihan (Rp '.number_format($total, 0, ',', '.').').',
+            ]);
+        }
+
+        $metode = match (true) {
+            $total <= 0 => $pilihan,
+            $dibayar >= $total => $pilihan,
+            $dibayar <= 0 => 'utang',
+            default => 'campuran',
+        };
+
+        return [
+            'metode' => $metode,
+            'dibayar' => $metode === 'campuran' ? $dibayar : 0.0,
+            'rekening' => $rekening,
+        ];
     }
 
     private function resolveCustomer(string $nama): Customer

@@ -7,6 +7,7 @@ use App\Models\CashTransaction;
 use App\Models\KrosokPurchase;
 use App\Models\ProductionKrosokItem;
 use App\Models\Supplier;
+use App\Services\AttachmentService;
 use App\Services\FinanceService;
 use App\Services\StockKrosokService;
 use Illuminate\Http\Request;
@@ -16,7 +17,8 @@ class PembelianController extends Controller
 {
     public function __construct(
         protected StockKrosokService $stockService,
-        protected FinanceService $financeService
+        protected FinanceService $financeService,
+        protected AttachmentService $attachmentService
     ) {}
 
     public function index(Request $request)
@@ -180,6 +182,7 @@ class PembelianController extends Controller
 
         DB::transaction(function () use ($pembelian) {
             $this->reversePurchase($pembelian);
+            $this->attachmentService->deleteAll($pembelian);
             $pembelian->delete();
         });
 

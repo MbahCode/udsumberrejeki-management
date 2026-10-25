@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Keuangan;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StorePaymentRequest;
 use App\Models\Payable;
 use App\Models\Payment;
 use App\Models\Petani;
@@ -69,18 +70,10 @@ class UtangPiutangController extends Controller
         ));
     }
 
-    public function bayarPiutang(Request $request, Receivable $receivable)
+    public function bayarPiutang(StorePaymentRequest $request, Receivable $receivable)
     {
-        $validated = $request->validate([
-            'tanggal_bayar' => 'required|date',
-            'jumlah_bayar' => 'required|numeric|min:1',
-            'metode' => 'required|in:tunai,transfer',
-            'no_bukti' => 'nullable|string|max:100',
-            'keterangan' => 'nullable|string',
-        ]);
-
         try {
-            $this->financeService->payReceivable($receivable->id, $validated);
+            $this->financeService->payReceivable($receivable->id, $request->validated());
 
             return back()->with('success', 'Pembayaran piutang berhasil dicatat');
         } catch (\Exception $e) {
@@ -88,18 +81,10 @@ class UtangPiutangController extends Controller
         }
     }
 
-    public function bayarHutang(Request $request, Payable $payable)
+    public function bayarHutang(StorePaymentRequest $request, Payable $payable)
     {
-        $validated = $request->validate([
-            'tanggal_bayar' => 'required|date',
-            'jumlah_bayar' => 'required|numeric|min:1',
-            'metode' => 'required|in:tunai,transfer',
-            'no_bukti' => 'nullable|string|max:100',
-            'keterangan' => 'nullable|string',
-        ]);
-
         try {
-            $this->financeService->payPayable($payable->id, $validated);
+            $this->financeService->payPayable($payable->id, $request->validated());
 
             return back()->with('success', 'Pembayaran hutang berhasil dicatat');
         } catch (\Exception $e) {

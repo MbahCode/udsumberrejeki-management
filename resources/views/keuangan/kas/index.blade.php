@@ -10,10 +10,10 @@
                 <form method="GET" action="{{ route('keuangan.kas.index') }}" data-live-search class="flex flex-wrap items-end gap-2">
                     @include('partials.search-input', ['placeholder' => 'Cari keterangan / kategori...'])
                     <input type="date" name="tanggal_dari" value="{{ request('tanggal_dari') }}"
-                        class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
+                        class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
                     <input type="date" name="tanggal_sampai" value="{{ request('tanggal_sampai') }}"
-                        class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
-                    <select name="rekening" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
+                        class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                    <select name="rekening" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
                         <option value="">Semua Rekening</option>
                         <option value="kas" @selected(request('rekening') === 'kas')>Kas</option>
                         <option value="bank" @selected(request('rekening') === 'bank')>Bank</option>
@@ -100,12 +100,12 @@
                 <div>
                     <label for="kas_tanggal" class="mb-1 block text-sm font-medium text-slate-700">Tanggal <span class="text-red-500">*</span></label>
                     <input type="date" name="tanggal" id="kas_tanggal" value="{{ now()->format('Y-m-d') }}" required
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
                 </div>
                 <div>
                     <label for="tipe" class="mb-1 block text-sm font-medium text-slate-700">Jenis <span class="text-red-500">*</span></label>
                     <select name="tipe" id="tipe" required
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
                         <option value="masuk">Masuk</option>
                         <option value="keluar">Keluar</option>
                     </select>
@@ -113,12 +113,12 @@
                 <div>
                     <label for="jumlah" class="mb-1 block text-sm font-medium text-slate-700">Jumlah <span class="text-red-500">*</span></label>
                     <input type="number" step="0.01" min="1" name="jumlah" id="jumlah" required
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
                 </div>
                 <div>
                     <label for="kas_rekening" class="mb-1 block text-sm font-medium text-slate-700">Rekening <span class="text-red-500">*</span></label>
                     <select name="rekening" id="kas_rekening" required
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
                         <option value="kas">Kas</option>
                         <option value="bank">Bank</option>
                     </select>
@@ -126,9 +126,9 @@
                 <div>
                     <label for="keterangan" class="mb-1 block text-sm font-medium text-slate-700">Keterangan <span class="text-red-500">*</span></label>
                     <textarea name="keterangan" id="keterangan" rows="2" required
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none"></textarea>
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"></textarea>
                 </div>
-                <button type="submit" class="w-full rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700">Simpan Transaksi</button>
+                <button type="submit" class="w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">Simpan Transaksi</button>
             </form>
         </div>
     </div>

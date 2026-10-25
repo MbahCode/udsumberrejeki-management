@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Keuangan\HutangController;
@@ -82,6 +83,12 @@ Route::middleware('auth')->group(function () {
         Route::get('utang-piutang', [LaporanController::class, 'utangPiutang'])->name('utang-piutang');
         Route::get('utang-piutang/cetak', [LaporanController::class, 'cetakUtangPiutang'])->name('utang-piutang.cetak');
     });
+
+    // Bukti transaksi & pembayaran
+    Route::post('penjualan/{sale}/bukti', [AttachmentController::class, 'storeSale'])->name('penjualan.bukti.store');
+    Route::post('pembelian/{pembelian}/bukti', [AttachmentController::class, 'storePurchase'])->name('krosok.pembelian.bukti.store');
+    Route::post('utang-piutang/pembayaran/{payment}/bukti', [AttachmentController::class, 'storePayment'])->name('utang-piutang.pembayaran.bukti.store');
+    Route::delete('bukti/{type}/{id}/{jenis}', [AttachmentController::class, 'destroy'])->name('attachments.destroy');
 
     /*
     |--------------------------------------------------------------------------

@@ -61,13 +61,14 @@ class ProduksiController extends Controller
             'tanggal_produksi' => 'required|date',
             'hasil_kotak_pcs' => 'nullable|integer|min:0',
             'hasil_halus_ball' => 'nullable|integer|min:0',
+            'hasil_zak' => 'nullable|integer|min:0',
             'total_kg_pakai' => 'nullable|numeric|min:0',
             'keterangan' => 'nullable|string',
         ]);
 
-        if (empty($validated['hasil_kotak_pcs']) && empty($validated['hasil_halus_ball'])) {
+        if (empty($validated['hasil_kotak_pcs']) && empty($validated['hasil_halus_ball']) && empty($validated['hasil_zak'])) {
             return back()->withInput()
-                ->with('error', 'Isi minimal salah satu hasil produksi (kotak atau halus).');
+                ->with('error', 'Isi minimal salah satu hasil produksi (zak, kotak, atau halus).');
         }
 
         try {
@@ -101,13 +102,14 @@ class ProduksiController extends Controller
             'tanggal_produksi' => 'required|date',
             'hasil_kotak_pcs' => 'nullable|integer|min:0',
             'hasil_halus_ball' => 'nullable|integer|min:0',
+            'hasil_zak' => 'nullable|integer|min:0',
             'total_kg_pakai' => 'nullable|numeric|min:0',
             'keterangan' => 'nullable|string',
         ]);
 
-        if (empty($validated['hasil_kotak_pcs']) && empty($validated['hasil_halus_ball'])) {
+        if (empty($validated['hasil_kotak_pcs']) && empty($validated['hasil_halus_ball']) && empty($validated['hasil_zak'])) {
             return back()->withInput()
-                ->with('error', 'Isi minimal salah satu hasil produksi (kotak atau halus).');
+                ->with('error', 'Isi minimal salah satu hasil produksi (zak, kotak, atau halus).');
         }
 
         try {

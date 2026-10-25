@@ -10,16 +10,16 @@
             <div>
                 <label for="tanggal_dari" class="mb-1 block text-xs font-medium text-slate-500">Dari Tanggal</label>
                 <input type="date" name="tanggal_dari" id="tanggal_dari" value="{{ $dari }}"
-                    class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
+                    class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
             </div>
             <div>
                 <label for="tanggal_sampai" class="mb-1 block text-xs font-medium text-slate-500">Sampai Tanggal</label>
                 <input type="date" name="tanggal_sampai" id="tanggal_sampai" value="{{ $sampai }}"
-                    class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
+                    class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
             </div>
             <button type="submit" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Terapkan</button>
             <a href="{{ route('laporan.keuangan.cetak', ['tanggal_dari' => $dari, 'tanggal_sampai' => $sampai]) }}" target="_blank"
-                class="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700">
+                class="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
                 <x-icon name="document" class="h-4 w-4" />
                 <span>Cetak</span>
             </a>
@@ -38,7 +38,7 @@
         </div>
         <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Selisih</p>
-            <p class="mt-2 text-xl font-bold {{ $selisih >= 0 ? 'text-teal-700' : 'text-red-600' }}">Rp {{ number_format($selisih, 0, ',', '.') }}</p>
+            <p class="mt-2 text-xl font-bold {{ $selisih >= 0 ? 'text-brand-700' : 'text-red-600' }}">Rp {{ number_format($selisih, 0, ',', '.') }}</p>
         </div>
     </div>
 

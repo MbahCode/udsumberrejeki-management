@@ -8,9 +8,9 @@
         <form method="GET" action="{{ route('krosok.stok.index') }}" data-live-search class="flex flex-wrap items-end gap-2">
             @include('partials.search-input', ['placeholder' => 'Cari keterangan / tipe...'])
             <input type="date" name="tanggal_dari" value="{{ request('tanggal_dari') }}"
-                class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
+                class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
             <input type="date" name="tanggal_sampai" value="{{ request('tanggal_sampai') }}"
-                class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
+                class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
             <button type="submit" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Filter</button>
             <a href="{{ route('krosok.stok.index') }}" class="px-2 py-2 text-sm text-slate-500 hover:text-slate-700">Reset</a>
         </form>
@@ -24,9 +24,9 @@
                 <div>
                     <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Stok Krosok</p>
                     <p class="mt-2 text-2xl font-bold text-slate-800">{{ number_format($stokKrosok, 0, ',', '.') }} <span class="text-base font-normal text-slate-400">kg</span></p>
-                    <p class="mt-1 text-xs text-slate-400">
-                        {{ number_format($stokKrosok / 100, 2, ',', '.') }} kwintal &middot;
-                        {{ number_format($stokKrosok / 1000, 3, ',', '.') }} ton
+                    <p class="mt-1 text-xs text-slate-500">
+                        <span class="font-medium text-slate-700">{{ number_format($stokKrosok / 100, 2, ',', '.') }}</span> kuintal &middot;
+                        <span class="font-medium text-slate-700">{{ number_format($stokKrosok / 1000, 3, ',', '.') }}</span> ton
                     </p>
                 </div>
                 <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
@@ -43,7 +43,7 @@
                     <p class="mt-2 text-2xl font-bold text-slate-800">{{ number_format($stokKotak, 0, ',', '.') }} <span class="text-base font-normal text-slate-400">pcs</span></p>
                     <p class="mt-1 text-xs text-slate-400">Siap dijual per kotak</p>
                 </div>
-                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
+                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                     <x-icon name="cube" class="h-5 w-5" />
                 </span>
             </div>

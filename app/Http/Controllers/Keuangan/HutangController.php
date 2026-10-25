@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Keuangan;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StorePaymentRequest;
 use App\Models\Payable;
 use App\Models\Petani;
 use App\Models\Supplier;
@@ -45,19 +46,10 @@ class HutangController extends Controller
         return view('keuangan.hutang.index', compact('payables'));
     }
 
-    public function bayar(Request $request, Payable $payable)
+    public function bayar(StorePaymentRequest $request, Payable $payable)
     {
-        $validated = $request->validate([
-            'tanggal_bayar' => 'required|date',
-            'jumlah_bayar' => 'required|numeric|min:1',
-            'metode' => 'required|in:tunai,transfer',
-            'no_bukti' => 'nullable|string|max:100',
-            'diterima_oleh' => 'nullable|string|max:100',
-            'keterangan' => 'nullable|string',
-        ]);
-
         try {
-            $this->financeService->payPayable($payable->id, $validated);
+            $this->financeService->payPayable($payable->id, $request->validated());
 
             return back()->with('success', 'Pembayaran hutang berhasil dicatat');
         } catch (\Exception $e) {

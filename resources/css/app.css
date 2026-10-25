@@ -6,6 +6,30 @@
 @theme {
     --font-sans: 'Inter', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
         'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Palet utama: biru royal (aksi/primary) */
+    --color-brand-50: #eff6ff;
+    --color-brand-100: #dbeafe;
+    --color-brand-200: #bfdbfe;
+    --color-brand-300: #93c5fd;
+    --color-brand-400: #60a5fa;
+    --color-brand-500: #3b82f6;
+    --color-brand-600: #2563eb;
+    --color-brand-700: #1d4ed8;
+    --color-brand-800: #1e40af;
+    --color-brand-900: #1e3a8a;
+    --color-brand-950: #172554;
+
+    /* Palet navy untuk sidebar/header gelap */
+    --color-navy-700: #1b3659;
+    --color-navy-800: #12294a;
+    --color-navy-900: #0b1f3a;
+    --color-navy-950: #08172a;
+
+    /* Latar biru muda untuk area konten */
+    --color-surface-50: #f5f9ff;
+    --color-surface-100: #eaf3ff;
+    --color-surface-200: #dbeafe;
 }
 
 @layer base {

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Keuangan;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StorePaymentRequest;
 use App\Models\Customer;
 use App\Models\Receivable;
 use App\Services\FinanceService;
@@ -34,19 +35,10 @@ class PiutangController extends Controller
         return view('keuangan.piutang.index', compact('receivables', 'customers'));
     }
 
-    public function bayar(Request $request, Receivable $receivable)
+    public function bayar(StorePaymentRequest $request, Receivable $receivable)
     {
-        $validated = $request->validate([
-            'tanggal_bayar' => 'required|date',
-            'jumlah_bayar' => 'required|numeric|min:1',
-            'metode' => 'required|in:tunai,transfer',
-            'no_bukti' => 'nullable|string|max:100',
-            'diterima_oleh' => 'nullable|string|max:100',
-            'keterangan' => 'nullable|string',
-        ]);
-
         try {
-            $this->financeService->payReceivable($receivable->id, $validated);
+            $this->financeService->payReceivable($receivable->id, $request->validated());
 
             return back()->with('success', 'Pembayaran piutang berhasil dicatat');
         } catch (\Exception $e) {

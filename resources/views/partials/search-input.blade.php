@@ -10,7 +10,7 @@
     </span>
     <input type="text" name="{{ $searchName }}" value="{{ $searchValue }}" placeholder="{{ $placeholder }}"
         autocomplete="off" data-search-input
-        class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-9 text-sm focus:border-teal-500 focus:outline-none">
+        class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-9 text-sm focus:border-brand-500 focus:outline-none">
     <button type="button" data-search-clear
         class="{{ $searchValue ? '' : 'hidden' }} absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
         aria-label="Hapus pencarian">

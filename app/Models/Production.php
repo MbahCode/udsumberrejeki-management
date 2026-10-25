@@ -18,6 +18,7 @@ class Production extends Model
         'total_kg_pakai',
         'hasil_kotak_pcs',
         'hasil_halus_ball',
+        'hasil_zak',
         'susut_kg',
         'keterangan',
         'user_id',
@@ -28,6 +29,7 @@ class Production extends Model
         'total_kg_pakai' => 'decimal:2',
         'hasil_kotak_pcs' => 'integer',
         'hasil_halus_ball' => 'integer',
+        'hasil_zak' => 'integer',
         'susut_kg' => 'decimal:2',
     ];
 

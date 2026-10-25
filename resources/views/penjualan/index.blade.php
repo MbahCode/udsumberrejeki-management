@@ -5,7 +5,7 @@
 
 @section('actions')
     <a href="{{ route('penjualan.create') }}"
-        class="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-700">
+        class="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700">
         <x-icon name="plus" class="h-4 w-4" />
         <span>Tambah Penjualan</span>
     </a>
@@ -16,10 +16,10 @@
         <form method="GET" action="{{ route('penjualan.index') }}" data-live-search class="flex flex-wrap items-end gap-2">
             @include('partials.search-input', ['placeholder' => 'Cari invoice / pembeli / produk...'])
             <input type="date" name="tanggal_dari" value="{{ request('tanggal_dari') }}"
-                class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
+                class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
             <input type="date" name="tanggal_sampai" value="{{ request('tanggal_sampai') }}"
-                class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
-            <select name="status_bayar" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-teal-500 focus:outline-none">
+                class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+            <select name="status_bayar" class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
                 <option value="">Semua Status</option>
                 <option value="lunas" @selected(request('status_bayar') === 'lunas')>Lunas</option>
                 <option value="sebagian" @selected(request('status_bayar') === 'sebagian')>Sebagian</option>
@@ -51,7 +51,7 @@
             <h3 class="text-base font-semibold text-slate-800">Riwayat Penjualan</h3>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-sm">
+            <table class="w-full min-w-[52rem] text-sm">
                 <thead class="border-b border-slate-100 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                     <tr>
                         <th class="px-5 py-3 text-left">Tanggal</th>
@@ -82,16 +82,14 @@
                             </td>
                             <td class="whitespace-nowrap px-5 py-3 text-center">
                                 <div class="flex items-center justify-center gap-3">
-                                    <a href="{{ route('penjualan.show', $sale) }}" class="text-teal-600 hover:text-teal-800">Detail</a>
+                                    <a href="{{ route('penjualan.show', $sale) }}" class="text-brand-600 hover:text-brand-800">Detail</a>
                                     <a href="{{ route('penjualan.cetak-nota', $sale) }}" class="text-slate-600 hover:text-slate-800">Nota</a>
-                                    @if (! $sale->receivable?->payments->isNotEmpty())
-                                        <a href="{{ route('penjualan.edit', $sale) }}" class="text-slate-600 hover:text-slate-800">Edit</a>
-                                        <form action="{{ route('penjualan.destroy', $sale) }}" method="POST" onsubmit="return confirm('Hapus penjualan {{ $sale->kode_invoice }}?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-red-600 hover:text-red-800">Hapus</button>
-                                        </form>
-                                    @endif
+                                    <a href="{{ route('penjualan.edit', $sale) }}" class="text-slate-600 hover:text-slate-800">Edit</a>
+                                    <form action="{{ route('penjualan.destroy', $sale) }}" method="POST" onsubmit="return confirm('Hapus penjualan {{ $sale->kode_invoice }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-red-600 hover:text-red-800">Hapus</button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>
