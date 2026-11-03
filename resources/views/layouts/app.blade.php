@@ -13,12 +13,6 @@
             'active' => 'krosok.panen.*',
         ],
         [
-            'label' => 'Pembelian Krosok',
-            'icon' => 'truck',
-            'url' => route('krosok.pembelian.index'),
-            'active' => 'krosok.pembelian.*',
-        ],
-        [
             'label' => 'Produksi Garam',
             'icon' => 'cog',
             'url' => route('krosok.produksi.index'),
@@ -63,22 +57,10 @@
                 ['label' => 'Laporan Utang & Piutang', 'icon' => 'document', 'url' => route('laporan.utang-piutang'), 'active' => 'laporan.utang-piutang*'],
             ],
         ],
-        [
-            'label' => 'Master Data',
-            'icon' => 'collection',
-            'active' => 'master.*',
-            'items' => [
-                ['label' => 'Petani', 'icon' => 'user-group', 'url' => route('master.petani.index'), 'active' => 'master.petani.*'],
-                ['label' => 'Supplier', 'icon' => 'truck', 'url' => route('master.supplier.index'), 'active' => 'master.supplier.*'],
-                ['label' => 'Customer', 'icon' => 'users', 'url' => route('master.customer.index'), 'active' => 'master.customer.*'],
-                ['label' => 'Produk', 'icon' => 'cube', 'url' => route('master.produk.index'), 'active' => 'master.produk.*'],
-            ],
-        ],
     ];
 
     $sectionLabel = match (true) {
         request()->routeIs('krosok.panen.*') => 'Panen Garam Krosok',
-        request()->routeIs('krosok.pembelian.*') => 'Pembelian Krosok',
         request()->routeIs('krosok.produksi.*') => 'Produksi Garam',
         request()->routeIs('krosok.stok.*') => 'Stok Garam',
         request()->routeIs('produk-jadi.*') => 'Stok Produk Jadi',
@@ -86,7 +68,6 @@
         request()->routeIs('keuangan.kas.*') => 'Keuangan',
         request()->routeIs('utang-piutang.*') => 'Utang & Piutang',
         request()->routeIs('laporan.*') => 'Laporan',
-        request()->routeIs('master.*') => 'Master Data',
         default => null,
     };
 @endphp
@@ -105,7 +86,7 @@
     <div class="min-h-screen lg:flex">
         {{-- Sidebar --}}
             <aside id="sidebar"
-                class="fixed inset-y-0 left-0 z-40 w-60 -translate-x-full bg-gradient-to-b from-navy-800 to-navy-950 text-slate-300 transition-transform duration-200 ease-out lg:static lg:translate-x-0 lg:shrink-0">
+                class="fixed inset-y-0 left-0 z-40 w-60 -translate-x-full bg-gradient-to-b from-navy-800 to-navy-950 text-slate-300 transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shrink-0">
                 <div class="flex h-full flex-col">
                     {{-- Brand --}}
                     <div class="flex items-center gap-3 px-5 py-5">
@@ -262,11 +243,13 @@
             function openSidebar() {
                 sidebar.classList.remove('-translate-x-full');
                 backdrop.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
             }
 
             function closeSidebar() {
                 sidebar.classList.add('-translate-x-full');
                 backdrop.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
             }
 
             document.querySelectorAll('[data-sidebar-open]').forEach(function (el) {
@@ -274,6 +257,11 @@
             });
             document.querySelectorAll('[data-sidebar-close], #sidebar-backdrop').forEach(function (el) {
                 el.addEventListener('click', closeSidebar);
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !sidebar.classList.contains('-translate-x-full')) {
+                    closeSidebar();
+                }
             });
 
             document.querySelectorAll('[data-nav-toggle]').forEach(function (btn) {

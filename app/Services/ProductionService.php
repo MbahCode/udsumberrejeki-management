@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\KrosokHarvest;
-use App\Models\KrosokPurchase;
 use App\Models\Product;
 use App\Models\Production;
 use App\Models\ProductionKrosokItem;
@@ -264,7 +263,7 @@ class ProductionService
 
     public function getAvailableKrosokSources()
     {
-        // Ambil harvest & purchase yang masih punya saldo (belum habis dipakai)
+        // Ambil harvest yang masih punya saldo (belum habis dipakai)
         $harvests = KrosokHarvest::with('petani')
             ->where('qty_kg', '>', 0)
             ->orderByDesc('tanggal')
@@ -284,27 +283,6 @@ class ProductionService
             })
             ->filter(fn ($item) => $item['qty_tersedia'] > 0);
 
-        $purchases = KrosokPurchase::with('supplier')
-            ->where('qty_kg', '>', 0)
-            ->orderByDesc('tanggal')
-            ->get()
-            ->map(function ($p) {
-                $items = ProductionKrosokItem::where('source_type', 'purchase')
-                    ->where('source_id', $p->id)
-                    ->sum('qty_kg_dipakai');
-                $available = $p->qty_kg - $items;
-
-                return [
-                    'source_type' => 'purchase',
-                    'source_id' => $p->id,
-                    'label' => "Beli {$p->supplier->nama} - {$p->tanggal->format('d/m/Y')}",
-                    'qty_awal' => $p->qty_kg,
-                    'qty_terpakai' => $items,
-                    'qty_tersedia' => $available,
-                ];
-            })
-            ->filter(fn ($item) => $item['qty_tersedia'] > 0);
-
-        return $harvests->merge($purchases)->sortByDesc('qty_tersedia')->values();
+        return $harvests->sortByDesc('qty_tersedia')->values();
     }
 }

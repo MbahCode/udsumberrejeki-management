@@ -60,7 +60,7 @@ class SupplierController extends Controller
 
     public function show(Supplier $supplier)
     {
-        $supplier->load(['krosokPurchases', 'payables']);
+        $supplier->load('payables');
 
         return view('master.supplier.show', compact('supplier'));
     }

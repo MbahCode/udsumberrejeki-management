@@ -52,38 +52,6 @@
                 </div>
             </dl>
         </div>
-
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm lg:col-span-2">
-            <div class="px-6 py-4 border-b border-slate-200">
-                <h3 class="text-lg font-semibold text-slate-800">Riwayat Pembelian</h3>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="w-full">
-                    <thead class="bg-slate-50 border-b border-slate-200">
-                        <tr>
-                            <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">Tanggal</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase">No Nota</th>
-                            <th class="px-4 py-3 text-right text-xs font-medium text-slate-500 uppercase">Qty (kg)</th>
-                            <th class="px-4 py-3 text-right text-xs font-medium text-slate-500 uppercase">Total</th>
-                            <th class="px-4 py-3 text-center text-xs font-medium text-slate-500 uppercase">Status Bayar</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-200">
-                        @forelse ($supplier->krosokPurchases as $purchase)
-                            <tr>
-                                <td class="px-4 py-3 text-sm text-slate-800">{{ $purchase->tanggal?->format('d/m/Y') }}</td>
-                                <td class="px-4 py-3 text-sm text-slate-800">{{ $purchase->no_nota ?: '-' }}</td>
-                                <td class="px-4 py-3 text-sm text-right text-slate-800">{{ number_format($purchase->qty_kg, 2, ',', '.') }}</td>
-                                <td class="px-4 py-3 text-sm text-right text-slate-800">Rp {{ number_format($purchase->total_harga, 0, ',', '.') }}</td>
-                                <td class="px-4 py-3 text-center text-sm text-slate-600">{{ str_replace('_', ' ', $purchase->status_bayar) }}</td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="5" class="px-4 py-6 text-center text-sm text-slate-500">Belum ada data pembelian.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm">

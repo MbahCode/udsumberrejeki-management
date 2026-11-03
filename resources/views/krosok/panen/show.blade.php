@@ -69,6 +69,15 @@
                         <span class="text-slate-500">Sisa</span>
                         <span class="font-semibold text-red-600">Rp {{ number_format($panen->sisa_bayar, 0, ',', '.') }}</span>
                     </div>
+                    @if ($panen->attachment('bukti_bayar'))
+                        <div class="border-t border-slate-100 pt-3">
+                            <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Foto Bukti Pembayaran</p>
+                            <a href="{{ $panen->attachmentUrl('bukti_bayar') }}" target="_blank" rel="noopener">
+                                <img src="{{ $panen->attachmentUrl('bukti_bayar') }}" alt="Foto bukti pembayaran panen"
+                                    class="h-32 w-32 rounded-xl border border-slate-200 object-cover transition hover:opacity-90">
+                            </a>
+                        </div>
+                    @endif
                 </div>
             </div>
 

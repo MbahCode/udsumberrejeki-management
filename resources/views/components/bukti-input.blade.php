@@ -19,5 +19,5 @@
     @endforeach
 </div>
 <p class="mt-2 text-[11px] text-slate-400">
-    Opsional. Jika mengunggah bukti, ketiga berkas wajib lengkap. Format jpg/jpeg/png/webp, maksimal 3 MB per berkas.
+    Semua slot opsional &mdash; boleh hanya satu berkas. Format jpg/jpeg/png/webp, maksimal 3 MB per berkas.
 </p>

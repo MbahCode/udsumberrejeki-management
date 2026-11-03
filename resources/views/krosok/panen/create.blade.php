@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="max-w-2xl">
-        <form action="{{ route('krosok.panen.store') }}" method="POST" id="panenForm"
+        <form action="{{ route('krosok.panen.store') }}" method="POST" id="panenForm" enctype="multipart/form-data"
             class="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             @csrf
             @include('partials.errors')
@@ -50,6 +50,14 @@
                 <input type="number" step="0.01" min="0" name="dibayar" id="dibayar" value="{{ old('dibayar', 0) }}"
                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
                 <p class="mt-1 text-xs text-slate-400">Kosongkan / 0 bila belum dibayar (menjadi hutang ke petani).</p>
+            </div>
+
+            <div>
+                <label for="foto_bukti" class="mb-1 block text-sm font-medium text-slate-700">Foto Bukti Pembayaran <span class="text-slate-400">(opsional)</span></label>
+                <input type="file" name="foto_bukti" id="foto_bukti"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="block w-full cursor-pointer rounded-lg border border-slate-300 bg-white text-xs text-slate-500 file:mr-2 file:cursor-pointer file:rounded-l-lg file:border-0 file:bg-brand-50 file:px-2.5 file:py-1.5 file:text-xs file:font-medium file:text-brand-700 hover:file:bg-brand-100">
+                <p class="mt-1 text-xs text-slate-400">Diisi bila membayar sekarang. jpg/jpeg/png/webp, maksimal 3 MB.</p>
             </div>
 
             <div>

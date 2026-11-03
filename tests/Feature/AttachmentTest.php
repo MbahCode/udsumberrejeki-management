@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\Attachment;
+use App\Models\KrosokHarvest;
 use App\Models\Payment;
 use App\Models\Receivable;
 use App\Models\Sale;
@@ -84,15 +84,16 @@ class AttachmentTest extends TestCase
         }
     }
 
-    public function test_partial_proof_upload_is_rejected(): void
+    public function test_partial_proof_upload_is_allowed(): void
     {
         $sale = $this->createUnpaidSale();
 
         $this->post(route('penjualan.bukti.store', $sale), [
             'bukti_nota' => UploadedFile::fake()->image('nota.jpg'),
-        ])->assertSessionHasErrors('bukti_bayar');
+        ])->assertSessionHasNoErrors();
 
-        $this->assertSame(0, $sale->attachments()->count());
+        $this->assertSame(1, $sale->attachments()->count());
+        $this->assertNotNull($sale->fresh()->attachment('bukti_nota'));
     }
 
     public function test_non_image_proof_is_rejected(): void
@@ -155,13 +156,28 @@ class AttachmentTest extends TestCase
 
         $payment = Payment::latest('id')->firstOrFail();
 
-        $this->assertSame(3, $payment->attachments()->count());
-        $this->assertNull($payment->bukti_nota_path);
-        $this->assertTrue($payment->bukti_lengkap);
+        $this->assertSame(1, $payment->attachments()->count());
+        $this->assertNotNull($payment->attachment('bukti_bayar'));
         $this->assertEquals(1000, $receivable->fresh()->terbayar);
     }
 
-    public function test_payment_with_incomplete_proof_is_rejected(): void
+    public function test_payment_without_photo_is_accepted(): void
+    {
+        $sale = $this->createUnpaidSale();
+        $receivable = Receivable::where('sale_id', $sale->id)->firstOrFail();
+
+        $this->post(route('penjualan.bayar', $sale), [
+            'tanggal_bayar' => now()->format('Y-m-d'),
+            'jumlah_bayar' => 1000,
+            'metode' => 'tunai',
+        ])->assertSessionHasNoErrors();
+
+        $payment = Payment::latest('id')->firstOrFail();
+        $this->assertSame(0, $payment->attachments()->count());
+        $this->assertEquals(1000, $receivable->fresh()->terbayar);
+    }
+
+    public function test_payment_with_single_photo_is_stored(): void
     {
         $sale = $this->createUnpaidSale();
 
@@ -169,11 +185,31 @@ class AttachmentTest extends TestCase
             'tanggal_bayar' => now()->format('Y-m-d'),
             'jumlah_bayar' => 1000,
             'metode' => 'tunai',
-            'bukti_nota' => UploadedFile::fake()->image('nota.jpg'),
-        ])->assertSessionHasErrors('bukti_nota');
+            'bukti_bayar' => UploadedFile::fake()->image('bukti.jpg'),
+        ])->assertSessionHasNoErrors();
 
-        $this->assertSame(0, Payment::count());
-        $this->assertSame(0, Attachment::count());
+        $payment = Payment::latest('id')->firstOrFail();
+
+        $this->assertSame(1, $payment->attachments()->count());
+        $this->assertNotNull($payment->attachment('bukti_bayar'));
+        Storage::disk('public')->assertExists($payment->attachment('bukti_bayar')->path);
+    }
+
+    public function test_panen_with_dibayar_and_photo_stores_attachment(): void
+    {
+        $this->post(route('krosok.panen.store'), [
+            'petani_nama' => 'Petani Uji',
+            'tanggal' => now()->format('Y-m-d'),
+            'qty_kg' => 100,
+            'harga_per_kg' => 500,
+            'dibayar' => 25000,
+            'foto_bukti' => UploadedFile::fake()->image('panen.jpg'),
+        ])->assertSessionHasNoErrors();
+
+        $harvest = KrosokHarvest::firstOrFail();
+        $this->assertSame('sebagian', $harvest->status_bayar);
+        $this->assertSame(1, $harvest->attachments()->count());
+        $this->assertNotNull($harvest->attachment('bukti_bayar'));
     }
 
     public function test_guest_cannot_upload_proof(): void

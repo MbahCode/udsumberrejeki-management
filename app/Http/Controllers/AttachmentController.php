@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreAttachmentRequest;
 use App\Models\Attachment;
-use App\Models\KrosokPurchase;
 use App\Models\Payment;
 use App\Models\Sale;
 use App\Services\AttachmentService;
@@ -21,11 +20,6 @@ class AttachmentController extends Controller
     public function storeSale(StoreAttachmentRequest $request, Sale $sale): RedirectResponse
     {
         return $this->storeFor($request, $sale);
-    }
-
-    public function storePurchase(StoreAttachmentRequest $request, KrosokPurchase $pembelian): RedirectResponse
-    {
-        return $this->storeFor($request, $pembelian);
     }
 
     public function storePayment(StoreAttachmentRequest $request, Payment $payment): RedirectResponse
@@ -54,20 +48,15 @@ class AttachmentController extends Controller
             $files[$jenis] = $request->file($jenis);
         }
 
-        try {
-            $this->attachmentService->syncBuktiSet($owner, $files, (int) $request->user()->id);
-        } catch (\RuntimeException $e) {
-            return back()->withInput()->with('error', $e->getMessage());
-        }
+        $this->attachmentService->syncBuktiSet($owner, $files, (int) $request->user()->id);
 
-        return back()->with('success', 'Bukti transaksi berhasil disimpan.');
+        return back()->with('success', 'Bukti berhasil disimpan.');
     }
 
     private function resolveOwner(string $type, int $id): Model
     {
         return match ($type) {
             'sale' => Sale::findOrFail($id),
-            'purchase' => KrosokPurchase::findOrFail($id),
             'payment' => Payment::findOrFail($id),
             default => abort(404),
         };

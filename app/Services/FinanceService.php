@@ -2,10 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\Attachment;
 use App\Models\CashTransaction;
 use App\Models\KrosokHarvest;
-use App\Models\KrosokPurchase;
 use App\Models\Payable;
 use App\Models\Payment;
 use App\Models\Receivable;
@@ -151,7 +149,7 @@ class FinanceService
 
             $payable->save();
 
-            // Update harvest/purchase status
+            // Update harvest status
             if ($payable->ref_type === 'krosok_harvest') {
                 $harvest = KrosokHarvest::find($payable->ref_id);
                 if ($harvest) {
@@ -159,14 +157,6 @@ class FinanceService
                     $harvest->sisa_bayar = $payable->sisa;
                     $harvest->status_bayar = $payable->status;
                     $harvest->save();
-                }
-            } elseif ($payable->ref_type === 'krosok_purchase') {
-                $purchase = KrosokPurchase::find($payable->ref_id);
-                if ($purchase) {
-                    $purchase->terbayar = $payable->terbayar;
-                    $purchase->sisa_bayar = $payable->sisa;
-                    $purchase->status_bayar = $payable->status;
-                    $purchase->save();
                 }
             }
 
@@ -261,14 +251,6 @@ class FinanceService
                         $harvest->status_bayar = $payable->status;
                         $harvest->save();
                     }
-                } elseif ($payable->ref_type === 'krosok_purchase') {
-                    $purchase = KrosokPurchase::find($payable->ref_id);
-                    if ($purchase) {
-                        $purchase->terbayar = $payable->terbayar;
-                        $purchase->sisa_bayar = $payable->sisa;
-                        $purchase->status_bayar = $payable->status;
-                        $purchase->save();
-                    }
                 }
             }
 
@@ -281,21 +263,19 @@ class FinanceService
     }
 
     /**
+     * Simpan foto bukti pembayaran (opsional, 1 berkas) sebagai attachment.
+     *
      * @param  array<string, mixed>  $data
      */
     private function attachPaymentFiles(Payment $payment, array $data): void
     {
-        $files = [];
+        $file = ($data['bukti_bayar'] ?? null) instanceof UploadedFile ? $data['bukti_bayar'] : null;
 
-        foreach (array_keys(Attachment::JENIS) as $jenis) {
-            $files[$jenis] = ($data[$jenis] ?? null) instanceof UploadedFile ? $data[$jenis] : null;
-        }
-
-        if (array_filter($files) === []) {
+        if (! $file) {
             return;
         }
 
-        $this->attachmentService->syncPaymentBukti($payment, $files);
+        $this->attachmentService->syncBuktiSet($payment, ['bukti_bayar' => $file], (int) $payment->user_id);
     }
 
     public function getCashBalance(?string $rekening = null): float

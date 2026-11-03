@@ -54,23 +54,11 @@ class StoreAttachmentRequest extends FormRequest
                     return;
                 }
 
-                $owner = $this->route('sale') ?? $this->route('pembelian') ?? $this->route('payment');
                 $types = array_keys(Attachment::JENIS);
                 $uploaded = collect($types)->filter(fn (string $jenis) => $this->hasFile($jenis));
 
                 if ($uploaded->isEmpty()) {
                     $validator->errors()->add('bukti_nota', 'Pilih minimal satu berkas bukti yang akan diunggah.');
-
-                    return;
-                }
-
-                foreach ($types as $jenis) {
-                    if (! $this->hasFile($jenis) && ! $owner?->hasAttachment($jenis)) {
-                        $validator->errors()->add(
-                            $jenis,
-                            'Jika mengganti bukti, ketiga berkas wajib lengkap. Unggah juga: '.Attachment::JENIS[$jenis].'.'
-                        );
-                    }
                 }
             },
         ];

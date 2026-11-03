@@ -6,7 +6,6 @@
     $isComplete = $attachments->count() === count($jenisList);
     $type = match (true) {
         $owner instanceof \App\Models\Sale => 'sale',
-        $owner instanceof \App\Models\KrosokPurchase => 'purchase',
         $owner instanceof \App\Models\Payment => 'payment',
         default => null,
     };

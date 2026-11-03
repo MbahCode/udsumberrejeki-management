@@ -20,11 +20,6 @@ class Supplier extends Model
         'status',
     ];
 
-    public function krosokPurchases(): HasMany
-    {
-        return $this->hasMany(KrosokPurchase::class);
-    }
-
     public function payables(): HasMany
     {
         return $this->hasMany(Payable::class, 'pihak_id')

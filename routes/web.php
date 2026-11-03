@@ -8,7 +8,6 @@ use App\Http\Controllers\Keuangan\KasController;
 use App\Http\Controllers\Keuangan\PiutangController;
 use App\Http\Controllers\Keuangan\UtangPiutangController;
 use App\Http\Controllers\Krosok\PanenController;
-use App\Http\Controllers\Krosok\PembelianController;
 use App\Http\Controllers\Krosok\ProduksiController;
 use App\Http\Controllers\Krosok\StokController;
 use App\Http\Controllers\Laporan\LaporanController;
@@ -86,7 +85,6 @@ Route::middleware('auth')->group(function () {
 
     // Bukti transaksi & pembayaran
     Route::post('penjualan/{sale}/bukti', [AttachmentController::class, 'storeSale'])->name('penjualan.bukti.store');
-    Route::post('pembelian/{pembelian}/bukti', [AttachmentController::class, 'storePurchase'])->name('krosok.pembelian.bukti.store');
     Route::post('utang-piutang/pembayaran/{payment}/bukti', [AttachmentController::class, 'storePayment'])->name('utang-piutang.pembayaran.bukti.store');
     Route::delete('bukti/{type}/{id}/{jenis}', [AttachmentController::class, 'destroy'])->name('attachments.destroy');
 
@@ -100,11 +98,6 @@ Route::middleware('auth')->group(function () {
         Route::resource('supplier', SupplierController::class);
         Route::resource('customer', CustomerController::class);
         Route::resource('produk', ProductController::class);
-    });
-
-    Route::prefix('pembelian')->name('krosok.pembelian.')->group(function () {
-        Route::resource('/', PembelianController::class)
-            ->parameters(['' => 'pembelian']);
     });
 
     Route::prefix('produk-jadi')->name('produk-jadi.')->group(function () {

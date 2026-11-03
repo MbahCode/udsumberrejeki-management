@@ -1,22 +1,27 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="id">
 
-@section('title', 'Nota ' . $sale->kode_invoice)
-@section('subtitle', 'Nota penjualan ' . $sale->kode_invoice)
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nota {{ $sale->kode_invoice }}</title>
+    @vite(['resources/css/app.css'])
+</head>
 
-@section('content')
-    <div class="max-w-2xl mx-auto">
-        <div class="flex items-center justify-between mb-4 print:hidden">
+<body class="bg-white text-slate-800">
+    <div class="mx-auto max-w-2xl p-8">
+        <div class="mb-4 flex items-center justify-between print:hidden">
             <a href="{{ route('penjualan.show', $sale) }}" class="text-sm text-slate-500 hover:text-slate-700">&larr; Kembali ke detail</a>
-            <button type="button" onclick="window.print()" class="px-4 py-2 bg-brand-600 text-white rounded-lg text-sm font-medium hover:bg-brand-700">Cetak</button>
+            <button type="button" onclick="window.print()" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">Cetak</button>
         </div>
 
-        <div id="nota" class="bg-white rounded-xl border border-slate-200 shadow-sm p-8">
-            <div class="text-center border-b border-slate-300 pb-4 mb-4">
+        <div id="nota" class="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+            <div class="mb-4 border-b-2 border-slate-300 pb-4 text-center">
                 <h1 class="text-xl font-bold text-slate-900">UD SUMBER REJEKI</h1>
                 <p class="text-sm text-slate-500">Produsen &amp; Supplier Garam</p>
             </div>
 
-            <div class="flex justify-between text-sm mb-6">
+            <div class="mb-6 flex justify-between text-sm">
                 <div>
                     <p class="text-slate-500">Kepada:</p>
                     <p class="font-semibold text-slate-900">{{ $sale->customer?->nama ?? '-' }}</p>
@@ -27,12 +32,12 @@
                 <div class="text-right">
                     <p class="text-slate-500">No. Invoice</p>
                     <p class="font-semibold text-slate-900">{{ $sale->kode_invoice }}</p>
-                    <p class="text-slate-500 mt-1">Tanggal</p>
+                    <p class="mt-1 text-slate-500">Tanggal</p>
                     <p class="font-semibold text-slate-900">{{ $sale->tanggal?->format('d/m/Y') }}</p>
                 </div>
             </div>
 
-            <table class="w-full text-sm mb-6">
+            <table class="mb-6 w-full text-sm">
                 <thead>
                     <tr class="border-b-2 border-slate-300">
                         <th class="py-2 text-left font-semibold text-slate-700">Produk</th>
@@ -80,10 +85,12 @@
                 </dl>
             </div>
 
-            <div class="mt-8 pt-4 border-t border-slate-200 text-center text-xs text-slate-500">
+            <div class="mt-8 border-t border-slate-200 pt-4 text-center text-xs text-slate-500">
                 <p>Terima kasih atas kepercayaan Anda.</p>
                 <p>Barang yang sudah dibeli tidak dapat dikembalikan.</p>
             </div>
         </div>
     </div>
-@endsection
+</body>
+
+</html>

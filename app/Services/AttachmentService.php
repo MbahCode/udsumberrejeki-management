@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Attachment;
-use App\Models\Payment;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -11,6 +10,8 @@ use Illuminate\Support\Facades\Storage;
 class AttachmentService
 {
     /**
+     * Simpan subset berkas bukti yang diberikan (tanpa syarat lengkap).
+     *
      * @param  array<string, UploadedFile|null>  $files
      */
     public function syncBuktiSet(Model $owner, array $files, int $userId): void
@@ -21,29 +22,11 @@ class AttachmentService
             return;
         }
 
-        foreach (array_keys(Attachment::JENIS) as $jenis) {
-            if (isset($uploaded[$jenis])) {
-                $this->store($owner, $jenis, $uploaded[$jenis], $userId);
-
-                continue;
-            }
-
-            if (! $owner->hasAttachment($jenis)) {
-                throw new \RuntimeException(
-                    'Jika mengunggah bukti, ketiga berkas wajib diisi lengkap: Foto Bukti Nota, Foto Bukti Bayar, dan Screenshot Transfer.'
-                );
-            }
+        foreach ($uploaded as $jenis => $file) {
+            $this->store($owner, $jenis, $file, $userId);
         }
 
         $owner->unsetRelation('attachments');
-    }
-
-    /**
-     * @param  array<string, UploadedFile|null>  $files
-     */
-    public function syncPaymentBukti(Payment $payment, array $files): void
-    {
-        $this->syncBuktiSet($payment, $files, (int) $payment->user_id);
     }
 
     public function store(Model $owner, string $jenis, UploadedFile $file, int $userId): Attachment

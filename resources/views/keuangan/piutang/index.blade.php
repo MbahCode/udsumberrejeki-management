@@ -98,18 +98,13 @@
                                                 <option value="transfer">Transfer</option>
                                             </select>
                                         </div>
-                                        <div>
-                                            <label class="block text-xs font-medium text-slate-500 mb-1">No Bukti</label>
-                                            <input type="text" name="no_bukti"
-                                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
-                                        </div>
-                                        <div>
+                                        <div class="md:col-span-3">
                                             <label class="block text-xs font-medium text-slate-500 mb-1">Diterima Oleh</label>
                                             <input type="text" name="diterima_oleh"
                                                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
                                         </div>
-                                        <div class="md:col-span-6">
-                                            <x-bukti-input prefix="piutang_keuangan_{{ $receivable->id }}" />
+                                        <div class="md:col-span-3">
+                                            <x-bukti-photo prefix="piutang_keuangan_{{ $receivable->id }}" />
                                         </div>
                                         <div>
                                             <button type="submit" class="w-full px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700">Simpan</button>

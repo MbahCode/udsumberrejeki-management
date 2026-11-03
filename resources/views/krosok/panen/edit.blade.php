@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="max-w-2xl">
-        <form action="{{ route('krosok.panen.update', $panen) }}" method="POST" id="panenForm"
+        <form action="{{ route('krosok.panen.update', $panen) }}" method="POST" id="panenForm" enctype="multipart/form-data"
             class="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             @csrf
             @method('PUT')
@@ -51,6 +51,22 @@
                 <input type="number" step="0.01" min="0" name="dibayar" id="dibayar" value="{{ old('dibayar', $panen->terbayar) }}"
                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
                 <p class="mt-1 text-xs text-slate-400">Sisa otomatis menjadi hutang ke petani.</p>
+            </div>
+
+            <div>
+                <label for="foto_bukti" class="mb-1 block text-sm font-medium text-slate-700">Foto Bukti Pembayaran <span class="text-slate-400">(opsional)</span></label>
+                @if ($panen->attachment('bukti_bayar'))
+                    <div class="mb-2 flex items-center gap-3">
+                        <a href="{{ $panen->attachmentUrl('bukti_bayar') }}" target="_blank" rel="noopener">
+                            <img src="{{ $panen->attachmentUrl('bukti_bayar') }}" alt="Foto bukti" class="h-16 w-16 rounded-lg border border-slate-200 object-cover">
+                        </a>
+                        <p class="text-xs text-slate-400">Foto saat ini &mdash; unggah foto baru untuk mengganti.</p>
+                    </div>
+                @endif
+                <input type="file" name="foto_bukti" id="foto_bukti"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="block w-full cursor-pointer rounded-lg border border-slate-300 bg-white text-xs text-slate-500 file:mr-2 file:cursor-pointer file:rounded-l-lg file:border-0 file:bg-brand-50 file:px-2.5 file:py-1.5 file:text-xs file:font-medium file:text-brand-700 hover:file:bg-brand-100">
+                <p class="mt-1 text-xs text-slate-400">jpg/jpeg/png/webp, maksimal 3 MB. Boleh dikosongkan.</p>
             </div>
 
             <div>

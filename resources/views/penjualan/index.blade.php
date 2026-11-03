@@ -83,7 +83,7 @@
                             <td class="whitespace-nowrap px-5 py-3 text-center">
                                 <div class="flex items-center justify-center gap-3">
                                     <a href="{{ route('penjualan.show', $sale) }}" class="text-brand-600 hover:text-brand-800">Detail</a>
-                                    <a href="{{ route('penjualan.cetak-nota', $sale) }}" class="text-slate-600 hover:text-slate-800">Nota</a>
+                                    <a href="{{ route('penjualan.cetak-nota', $sale) }}" target="_blank" rel="noopener" class="text-slate-600 hover:text-slate-800">Nota</a>
                                     <a href="{{ route('penjualan.edit', $sale) }}" class="text-slate-600 hover:text-slate-800">Edit</a>
                                     <form action="{{ route('penjualan.destroy', $sale) }}" method="POST" onsubmit="return confirm('Hapus penjualan {{ $sale->kode_invoice }}?')">
                                         @csrf

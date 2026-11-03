@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CashTransaction;
 use App\Models\KrosokHarvest;
 use App\Models\Petani;
+use App\Services\AttachmentService;
 use App\Services\CodeGeneratorService;
 use App\Services\FinanceService;
 use App\Services\StockKrosokService;
@@ -17,7 +18,8 @@ class PanenController extends Controller
     public function __construct(
         protected StockKrosokService $stockService,
         protected FinanceService $financeService,
-        protected CodeGeneratorService $codeGenerator
+        protected CodeGeneratorService $codeGenerator,
+        protected AttachmentService $attachmentService
     ) {}
 
     public function index(Request $request)
@@ -71,7 +73,9 @@ class PanenController extends Controller
     {
         $validated = $this->validateHarvest($request);
 
-        DB::transaction(function () use ($validated) {
+        $harvest = null;
+
+        DB::transaction(function () use (&$harvest, $validated) {
             $petaniId = $validated['petani_id'] ?? $this->resolvePetani($validated['petani_nama'])->id;
 
             $qtyZak = $validated['qty_zak'] ?? 0;
@@ -107,13 +111,17 @@ class PanenController extends Controller
             $this->applyHarvestEffects($harvest, $petaniId, $totalHarga, $dibayar, $sisa, $statusBayar);
         });
 
+        if ($harvest && ($validated['dibayar'] ?? 0) > 0 && $request->hasFile('foto_bukti')) {
+            $this->attachmentService->store($harvest, 'bukti_bayar', $request->file('foto_bukti'), (int) $request->user()->id);
+        }
+
         return redirect()->route('krosok.panen.index')
             ->with('success', 'Data panen berhasil disimpan');
     }
 
     public function show(KrosokHarvest $panen)
     {
-        $panen->load(['petani', 'user', 'payable.payments']);
+        $panen->load(['petani', 'user', 'payable.payments', 'attachments']);
 
         return view('krosok.panen.show', compact('panen'));
     }
@@ -126,6 +134,8 @@ class PanenController extends Controller
         }
 
         $petaniNames = Petani::orderBy('nama')->pluck('nama')->unique()->values();
+
+        $panen->load('attachments');
 
         return view('krosok.panen.edit', compact('panen', 'petaniNames'));
     }
@@ -178,6 +188,10 @@ class PanenController extends Controller
             $this->applyHarvestEffects($panen, $petaniId, $totalHarga, $dibayar, $sisa, $statusBayar);
         });
 
+        if ($request->hasFile('foto_bukti')) {
+            $this->attachmentService->store($panen, 'bukti_bayar', $request->file('foto_bukti'), (int) $request->user()->id);
+        }
+
         return redirect()->route('krosok.panen.index')
             ->with('success', 'Data panen berhasil diupdate');
     }
@@ -194,6 +208,7 @@ class PanenController extends Controller
 
         DB::transaction(function () use ($panen) {
             $this->reverseHarvest($panen);
+            $this->attachmentService->deleteAll($panen);
             $panen->delete();
         });
 
@@ -215,6 +230,7 @@ class PanenController extends Controller
             'harga_per_kg' => 'required|numeric|min:0',
             'harga_per_zak' => 'nullable|numeric|min:0',
             'dibayar' => 'nullable|numeric|min:0',
+            'foto_bukti' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
             'catatan' => 'nullable|string',
         ]);
     }

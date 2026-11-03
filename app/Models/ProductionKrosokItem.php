@@ -26,13 +26,9 @@ class ProductionKrosokItem extends Model
         return $this->belongsTo(Production::class);
     }
 
-    // Polymorphic relation untuk harvest atau purchase
-    public function source()
+    // Polymorphic relation untuk harvest
+    public function source(): BelongsTo
     {
-        if ($this->source_type === 'harvest') {
-            return $this->belongsTo(KrosokHarvest::class, 'source_id');
-        }
-
-        return $this->belongsTo(KrosokPurchase::class, 'source_id');
+        return $this->belongsTo(KrosokHarvest::class, 'source_id');
     }
 }

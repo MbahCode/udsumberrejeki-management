@@ -115,7 +115,7 @@ class KasController extends Controller
     {
         if ($keuangan->sumber_ref !== null) {
             return redirect()->route('keuangan.kas.index')
-                ->with('error', 'Transaksi otomatis (dari penjualan/panen/pembelian) tidak bisa diubah dari sini.');
+                ->with('error', 'Transaksi otomatis (dari penjualan/panen) tidak bisa diubah dari sini.');
         }
 
         return view('keuangan.kas.edit', compact('keuangan'));
@@ -125,7 +125,7 @@ class KasController extends Controller
     {
         if ($keuangan->sumber_ref !== null) {
             return redirect()->route('keuangan.kas.index')
-                ->with('error', 'Transaksi otomatis (dari penjualan/panen/pembelian) tidak bisa diubah dari sini.');
+                ->with('error', 'Transaksi otomatis (dari penjualan/panen) tidak bisa diubah dari sini.');
         }
 
         $validated = $request->validate([
@@ -146,7 +146,7 @@ class KasController extends Controller
     {
         if ($keuangan->sumber_ref !== null) {
             return redirect()->route('keuangan.kas.index')
-                ->with('error', 'Transaksi otomatis (dari penjualan/panen/pembelian) tidak bisa dihapus dari sini.');
+                ->with('error', 'Transaksi otomatis (dari penjualan/panen) tidak bisa dihapus dari sini.');
         }
 
         $keuangan->delete();

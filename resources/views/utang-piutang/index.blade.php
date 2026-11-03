@@ -96,13 +96,8 @@
                                             <option value="transfer">Transfer</option>
                                         </select>
                                     </div>
-                                    <div>
-                                        <label class="mb-1 block text-xs font-medium text-slate-500">No Bukti</label>
-                                        <input type="text" name="no_bukti"
-                                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
-                                    </div>
-                                    <div class="md:col-span-6">
-                                        <x-bukti-input prefix="piutang_bayar_{{ $receivable->id }}" />
+                                    <div class="md:col-span-4">
+                                        <x-bukti-photo prefix="piutang_bayar_{{ $receivable->id }}" />
                                     </div>
                                     <div class="md:col-span-2">
                                         <button type="submit" class="w-full rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">Simpan Pembayaran</button>
@@ -149,7 +144,7 @@
     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-100 px-5 py-4">
             <h3 class="text-base font-semibold text-slate-800">Hutang ke Petani / Supplier</h3>
-            <p class="text-xs text-slate-400">Tagihan pembelian yang belum lunas</p>
+            <p class="text-xs text-slate-400">Tagihan yang belum lunas</p>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
@@ -206,13 +201,8 @@
                                             <option value="transfer">Transfer</option>
                                         </select>
                                     </div>
-                                    <div>
-                                        <label class="mb-1 block text-xs font-medium text-slate-500">No Bukti</label>
-                                        <input type="text" name="no_bukti"
-                                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
-                                    </div>
-                                    <div class="md:col-span-6">
-                                        <x-bukti-input prefix="hutang_bayar_{{ $payable->id }}" />
+                                    <div class="md:col-span-4">
+                                        <x-bukti-photo prefix="hutang_bayar_{{ $payable->id }}" />
                                     </div>
                                     <div class="md:col-span-2">
                                         <button type="submit" class="w-full rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">Simpan Pembayaran</button>
