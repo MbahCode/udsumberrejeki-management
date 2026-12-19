@@ -1,14 +1,14 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Panen Garam Krosok')
 @section('subtitle', 'Catat dan pantau panen garam krosok dari petani')
 
 @section('actions')
-    <a href="{{ route('krosok.panen.create') }}"
+    <button type="button" data-modal-open="panen-add-modal"
         class="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700">
         <x-icon name="plus" class="h-4 w-4" />
         <span>Tambah Panen</span>
-    </a>
+    </button>
 @endsection
 
 @section('content')
@@ -80,15 +80,15 @@
                                     <span class="rounded-md bg-red-50 px-2 py-1 text-xs font-medium text-red-700">Belum Dibayar</span>
                                 @endif
                             </td>
-                            <td class="whitespace-nowrap px-5 py-3 text-center">
-                                <div class="flex items-center justify-center gap-3">
-                                    <a href="{{ route('krosok.panen.show', $harvest) }}" class="text-brand-600 hover:text-brand-800">Detail</a>
-                                    <a href="{{ route('krosok.panen.edit', $harvest) }}" class="text-slate-600 hover:text-slate-800">Edit</a>
-                                    <form action="{{ route('krosok.panen.destroy', $harvest) }}" method="POST"
-                                        onsubmit="return confirm('Hapus data panen ini?')">
+                            <td class="whitespace-nowrap px-5 py-3">
+                                <div class="flex items-center justify-center gap-1.5">
+                                    <a href="{{ route('krosok.panen.show', $harvest) }}" title="Detail" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-600 transition hover:bg-brand-50"><x-icon name="eye" class="h-4 w-4" /></a>
+                                    <a href="{{ route('krosok.panen.edit', $harvest) }}" title="Edit" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-indigo-600 transition hover:bg-indigo-50"><x-icon name="pencil" class="h-4 w-4" /></a>
+                                    <form action="{{ route('krosok.panen.destroy', $harvest) }}" method="POST" class="inline"
+                                        data-confirm data-confirm-title="Hapus panen?" data-confirm-message="Data panen tanggal {{ $harvest->tanggal?->format('d/m/Y') }} akan dihapus. Lanjutkan?">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="text-red-600 hover:text-red-800">Hapus</button>
+                                        <button type="submit" title="Hapus" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-600 transition hover:bg-red-50"><x-icon name="trash" class="h-4 w-4" /></button>
                                     </form>
                                 </div>
                             </td>
@@ -104,4 +104,99 @@
         {{ $harvests->links() }}
     </div>
     </div>
+
+    <x-modal id="panen-add-modal" title="Tambah Panen" subtitle="Catat panen garam krosok dari petani">
+        <form action="{{ route('krosok.panen.store') }}" method="POST" id="panenForm" enctype="multipart/form-data" class="space-y-4">
+            @csrf
+            @include('partials.errors')
+
+            <div>
+                <label for="petani_nama" class="mb-1 block text-sm font-medium text-slate-700">Nama Petani <span class="text-red-500">*</span></label>
+                <input type="text" name="petani_nama" id="petani_nama" list="petaniList" value="{{ old('petani_nama') }}"
+                    placeholder="Contoh: Pak Budi" required
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                <datalist id="petaniList">
+                    @foreach ($petaniNames as $nama)
+                        <option value="{{ $nama }}"></option>
+                    @endforeach
+                </datalist>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div>
+                    <label for="panen_tanggal" class="mb-1 block text-sm font-medium text-slate-700">Tanggal <span class="text-red-500">*</span></label>
+                    <input type="date" name="tanggal" id="panen_tanggal" value="{{ old('tanggal', now()->format('Y-m-d')) }}" required
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                </div>
+                <div>
+                    <label for="qty_kg" class="mb-1 block text-sm font-medium text-slate-700">Berat (kg) <span class="text-red-500">*</span></label>
+                    <input type="number" step="0.01" min="0.01" name="qty_kg" id="qty_kg" value="{{ old('qty_kg') }}" required
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                </div>
+                <div>
+                    <label for="harga_per_kg" class="mb-1 block text-sm font-medium text-slate-700">Harga / kg (Rp) <span class="text-red-500">*</span></label>
+                    <input type="number" step="0.01" min="0" name="harga_per_kg" id="harga_per_kg" value="{{ old('harga_per_kg') }}" required
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                </div>
+            </div>
+
+            <div class="rounded-lg border border-brand-200 bg-brand-50 px-4 py-3">
+                <p class="text-sm text-brand-800">Total Harga: <span id="totalPreview" class="font-semibold">Rp 0</span></p>
+            </div>
+
+            <div>
+                <label for="dibayar" class="mb-1 block text-sm font-medium text-slate-700">Dibayar Sekarang (Rp)</label>
+                <input type="number" step="0.01" min="0" name="dibayar" id="dibayar" value="{{ old('dibayar', 0) }}"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                <p class="mt-1 text-xs text-slate-400">Kosongkan / 0 bila belum dibayar (menjadi hutang ke petani).</p>
+            </div>
+
+            <div>
+                <label for="foto_bukti" class="mb-1 block text-sm font-medium text-slate-700">Foto Bukti Pembayaran <span class="text-slate-400">(opsional)</span></label>
+                <input type="file" name="foto_bukti" id="foto_bukti"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="block w-full cursor-pointer rounded-lg border border-slate-300 bg-white text-xs text-slate-500 file:mr-2 file:cursor-pointer file:rounded-l-lg file:border-0 file:bg-brand-50 file:px-2.5 file:py-1.5 file:text-xs file:font-medium file:text-brand-700 hover:file:bg-brand-100">
+                <p class="mt-1 text-xs text-slate-400">Diisi bila membayar sekarang. jpg/jpeg/png/webp, maksimal 3 MB.</p>
+            </div>
+
+            <div>
+                <label for="catatan" class="mb-1 block text-sm font-medium text-slate-700">Catatan</label>
+                <textarea name="catatan" id="catatan" rows="2"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">{{ old('catatan') }}</textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+                <button type="button" data-modal-close="panen-add-modal" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Batal</button>
+                <button type="submit" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">Simpan</button>
+            </div>
+        </form>
+    </x-modal>
 @endsection
+
+@push('scripts')
+    <script>
+        (function () {
+            const qty = document.getElementById('qty_kg');
+            const harga = document.getElementById('harga_per_kg');
+            const preview = document.getElementById('totalPreview');
+            const dibayar = document.getElementById('dibayar');
+            if (!qty || !harga || !preview) return;
+
+            function formatRp(value) {
+                return 'Rp ' + Math.round(value).toLocaleString('id-ID');
+            }
+
+            function update() {
+                const total = (parseFloat(qty.value) || 0) * (parseFloat(harga.value) || 0);
+                preview.textContent = formatRp(total);
+                if (dibayar) dibayar.placeholder = formatRp(total);
+            }
+
+            [qty, harga].forEach(function (el) { el.addEventListener('input', update); });
+            update();
+        })();
+    </script>
+    @if ($errors->any())
+        <script>window.openModal('panen-add-modal');</script>
+    @endif
+@endpush

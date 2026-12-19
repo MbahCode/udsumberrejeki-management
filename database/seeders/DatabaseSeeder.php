@@ -20,7 +20,8 @@ class DatabaseSeeder extends Seeder
             ['email' => 'admin@ud-sumber-rejeki.test'],
             [
                 'name' => 'Administrator',
-                'password' => Hash::make('password'),
+                'username' => 'admin123',
+                'password' => Hash::make('admin123'),
                 'role' => 'admin',
             ]
         );

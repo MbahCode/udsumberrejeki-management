@@ -61,15 +61,10 @@ class PenjualanController extends Controller
 
         $sales = $query->latest('tanggal')->latest('id')->paginate(10)->withQueryString();
 
-        return view('penjualan.index', compact('sales', 'totalPenjualan', 'totalBelumLunas'));
-    }
-
-    public function create()
-    {
         $stokKotak = $this->saleStock($this->catalog->kotak()->id);
         $stokHalus = $this->saleStock($this->catalog->halus()->id);
 
-        return view('penjualan.create', compact('stokKotak', 'stokHalus'));
+        return view('penjualan.index', compact('sales', 'totalPenjualan', 'totalBelumLunas', 'stokKotak', 'stokHalus'));
     }
 
     public function store(Request $request)
@@ -104,7 +99,7 @@ class PenjualanController extends Controller
                 'catatan' => $validated['catatan'] ?? null,
             ]);
 
-            return redirect()->route('penjualan.show', $sale)
+            return redirect()->route('penjualan.index')
                 ->with('success', "Penjualan berhasil disimpan. Invoice: {$sale->kode_invoice}");
         } catch (\Exception $e) {
             return back()->withInput()->with('error', $e->getMessage());

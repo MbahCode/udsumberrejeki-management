@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Detail Produk')
 @section('subtitle', $produk->nama)
@@ -8,7 +8,7 @@
         <a href="{{ route('master.produk.index') }}" class="text-sm text-slate-500 hover:text-slate-700">&larr; Kembali ke daftar produk</a>
         <div class="flex gap-2">
             <a href="{{ route('master.produk.edit', $produk) }}" class="px-4 py-2 bg-amber-500 text-white rounded-lg text-sm font-medium hover:bg-amber-600">Edit</a>
-            <form action="{{ route('master.produk.destroy', $produk) }}" method="POST" onsubmit="return confirm('Hapus data produk ini?')">
+            <form action="{{ route('master.produk.destroy', $produk) }}" method="POST" data-confirm data-confirm-message="Hapus data produk ini?">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="px-4 py-2 bg-white border border-red-300 text-red-600 rounded-lg text-sm hover:bg-red-50">Hapus</button>

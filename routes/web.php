@@ -45,11 +45,13 @@ Route::middleware('auth')->group(function () {
 
     // 2. Panen Garam Krosok
     Route::resource('panen', PanenController::class)
-        ->names('krosok.panen');
+        ->names('krosok.panen')
+        ->except(['create']);
 
     // 3. Produksi Garam
     Route::resource('produksi', ProduksiController::class)
-        ->names('krosok.produksi');
+        ->names('krosok.produksi')
+        ->except(['create']);
 
     // 4. Stok Garam
     Route::get('/stok', [StokController::class, 'index'])->name('krosok.stok.index');
@@ -57,7 +59,8 @@ Route::middleware('auth')->group(function () {
     // 5. Penjualan
     Route::prefix('penjualan')->name('penjualan.')->group(function () {
         Route::resource('/', PenjualanController::class)
-            ->parameters(['' => 'sale']);
+            ->parameters(['' => 'sale'])
+            ->except(['create']);
         Route::post('{sale}/bayar', [PenjualanController::class, 'bayar'])->name('bayar');
         Route::get('{sale}/cetak-nota', [PenjualanController::class, 'cetakNota'])->name('cetak-nota');
     });
@@ -79,8 +82,15 @@ Route::middleware('auth')->group(function () {
     Route::prefix('laporan')->name('laporan.')->group(function () {
         Route::get('keuangan', [LaporanController::class, 'keuangan'])->name('keuangan');
         Route::get('keuangan/cetak', [LaporanController::class, 'cetakKeuangan'])->name('keuangan.cetak');
+        Route::get('keuangan/export', [LaporanController::class, 'exportKeuangan'])->name('keuangan.export');
+        Route::get('keuangan/pdf', [LaporanController::class, 'pdfKeuangan'])->name('keuangan.pdf');
         Route::get('utang-piutang', [LaporanController::class, 'utangPiutang'])->name('utang-piutang');
         Route::get('utang-piutang/cetak', [LaporanController::class, 'cetakUtangPiutang'])->name('utang-piutang.cetak');
+        Route::get('utang-piutang/export', [LaporanController::class, 'exportUtangPiutang'])->name('utang-piutang.export');
+        Route::get('utang-piutang/pdf', [LaporanController::class, 'pdfUtangPiutang'])->name('utang-piutang.pdf');
+        Route::get('rekapan', [LaporanController::class, 'rekapan'])->name('rekapan');
+        Route::get('rekapan/export', [LaporanController::class, 'exportRekapan'])->name('rekapan.export');
+        Route::get('rekapan/pdf', [LaporanController::class, 'pdfRekapan'])->name('rekapan.pdf');
     });
 
     // Bukti transaksi & pembayaran
@@ -94,10 +104,10 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::prefix('master')->name('master.')->group(function () {
-        Route::resource('petani', PetaniController::class);
-        Route::resource('supplier', SupplierController::class);
-        Route::resource('customer', CustomerController::class);
-        Route::resource('produk', ProductController::class);
+        Route::resource('petani', PetaniController::class)->except(['create']);
+        Route::resource('supplier', SupplierController::class)->except(['create']);
+        Route::resource('customer', CustomerController::class)->except(['create']);
+        Route::resource('produk', ProductController::class)->except(['create']);
     });
 
     Route::prefix('produk-jadi')->name('produk-jadi.')->group(function () {

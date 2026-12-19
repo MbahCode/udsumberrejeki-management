@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Detail Produksi')
 @section('subtitle', 'Rincian batch produksi garam')
@@ -6,7 +6,7 @@
 @section('actions')
     <a href="{{ route('krosok.produksi.edit', $produksi) }}"
         class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Edit</a>
-    <form action="{{ route('krosok.produksi.destroy', $produksi) }}" method="POST" onsubmit="return confirm('Hapus data produksi ini?')">
+    <form action="{{ route('krosok.produksi.destroy', $produksi) }}" method="POST" data-confirm data-confirm-message="Hapus data produksi ini?">
         @csrf
         @method('DELETE')
         <button type="submit" class="rounded-lg border border-red-200 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50">Hapus</button>

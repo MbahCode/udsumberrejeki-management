@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 
+@source '../../resources/views/**/*.blade.php';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
@@ -20,16 +21,20 @@
     --color-brand-900: #1e3a8a;
     --color-brand-950: #172554;
 
-    /* Palet navy untuk sidebar/header gelap */
-    --color-navy-700: #1b3659;
-    --color-navy-800: #12294a;
-    --color-navy-900: #0b1f3a;
-    --color-navy-950: #08172a;
+    /* Aksen cerah untuk kartu, badge, dan fokus */
+    --color-gold-50: #fffbeb;
+    --color-gold-100: #fef3c7;
+    --color-gold-200: #fde68a;
+    --color-gold-300: #fbbf24;
+    --color-gold-400: #f59e0b;
+    --color-gold-500: #d97706;
+    --color-gold-600: #b45309;
+    --color-gold-700: #92400e;
 
     /* Latar biru muda untuk area konten */
-    --color-surface-50: #f5f9ff;
-    --color-surface-100: #eaf3ff;
-    --color-surface-200: #dbeafe;
+    --color-surface-50: #f8fbff;
+    --color-surface-100: #eef6ff;
+    --color-surface-200: #dceeff;
 }
 
 @layer base {
@@ -39,6 +44,56 @@
 }
 
 @layer utilities {
+    details[open] .detail-chevron {
+        transform: rotate(180deg);
+    }
+
+    .glass-panel {
+        background: rgb(255 255 255 / 0.78);
+        border: 1px solid rgb(99 102 241 / 0.12);
+        box-shadow: 0 18px 40px -24px rgb(37 99 235 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.9);
+        backdrop-filter: blur(16px);
+    }
+
+    .glass-panel-soft {
+        background: rgb(255 255 255 / 0.66);
+        border: 1px solid rgb(148 163 184 / 0.22);
+        box-shadow: 0 14px 30px -24px rgb(15 23 42 / 0.35);
+        backdrop-filter: blur(12px);
+    }
+
+    .dashboard-waves {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .dashboard-waves::before,
+    .dashboard-waves::after {
+        content: '';
+        position: absolute;
+        width: 85rem;
+        height: 85rem;
+        border-radius: 44% 56% 62% 38% / 52% 46% 54% 48%;
+        opacity: 0.55;
+    }
+
+    .dashboard-waves::before {
+        top: -48rem;
+        right: -26rem;
+        transform: rotate(-14deg);
+        background: radial-gradient(circle at 35% 60%, rgb(45 212 191 / 0.28), rgb(45 212 191 / 0.05) 45%, transparent 70%);
+    }
+
+    .dashboard-waves::after {
+        bottom: -58rem;
+        left: -32rem;
+        transform: rotate(18deg);
+        background: radial-gradient(circle at 62% 40%, rgb(99 102 241 / 0.22), rgb(253 230 138 / 0.18) 48%, transparent 72%);
+    }
+
     /* Slimmer, calmer scrollbars for the sidebar and content areas */
     ::-webkit-scrollbar {
         width: 8px;

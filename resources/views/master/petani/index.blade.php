@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Data Petani')
 @section('subtitle', 'Kelola data petani garam krosok')
@@ -19,7 +19,7 @@
             <button type="submit" class="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg text-sm hover:bg-slate-50">Filter</button>
             <a href="{{ route('master.petani.index') }}" class="px-4 py-2 text-slate-500 text-sm hover:text-slate-700">Reset</a>
         </form>
-        <a href="{{ route('master.petani.create') }}" class="px-4 py-2 bg-brand-600 text-white rounded-lg text-sm font-medium hover:bg-brand-700">+ Tambah Petani</a>
+        <button type="button" data-modal-open="petani-add-modal" class="px-4 py-2 bg-brand-600 text-white rounded-lg text-sm font-medium hover:bg-brand-700">+ Tambah Petani</button>
     </div>
 
     <div id="table-container">
@@ -50,15 +50,17 @@
                                     <span class="px-2 py-1 text-xs font-medium text-slate-600 bg-slate-100 rounded">Nonaktif</span>
                                 @endif
                             </td>
-                            <td class="px-4 py-3 whitespace-nowrap text-center text-sm">
-                                <a href="{{ route('master.petani.show', $petani) }}" class="text-brand-600 hover:text-brand-800 mr-3">Detail</a>
-                                <a href="{{ route('master.petani.edit', $petani) }}" class="text-amber-600 hover:text-amber-800 mr-3">Edit</a>
-                                <form action="{{ route('master.petani.destroy', $petani) }}" method="POST" class="inline"
-                                    onsubmit="return confirm('Hapus data petani {{ $petani->nama }}?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:text-red-800">Hapus</button>
-                                </form>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <div class="flex items-center justify-center gap-1.5">
+                                    <a href="{{ route('master.petani.show', $petani) }}" title="Detail" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-600 transition hover:bg-brand-50"><x-icon name="eye" class="h-4 w-4" /></a>
+                                    <a href="{{ route('master.petani.edit', $petani) }}" title="Edit" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-indigo-600 transition hover:bg-indigo-50"><x-icon name="pencil" class="h-4 w-4" /></a>
+                                    <form action="{{ route('master.petani.destroy', $petani) }}" method="POST" class="inline"
+                                        data-confirm data-confirm-title="Hapus petani?" data-confirm-message="Data petani {{ $petani->nama }} akan dihapus. Lanjutkan?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" title="Hapus" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-600 transition hover:bg-red-50"><x-icon name="trash" class="h-4 w-4" /></button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -75,4 +77,55 @@
         {{ $petanis->withQueryString()->links() }}
     </div>
     </div>
+
+    <x-modal id="petani-add-modal" title="Tambah Petani" subtitle="Masukkan data petani baru">
+        <form action="{{ route('master.petani.store') }}" method="POST" class="space-y-4">
+            @csrf
+            @include('partials.errors')
+
+            <div>
+                <label for="petani_kode" class="block text-sm font-medium text-slate-700 mb-1">Kode Petani</label>
+                <input type="text" name="kode" id="petani_kode" value="{{ old('kode', $kode) }}" readonly
+                    class="w-full rounded-lg border border-slate-300 bg-slate-100 px-3 py-2 text-sm text-slate-600 focus:outline-none">
+            </div>
+
+            <div>
+                <label for="petani_nama" class="block text-sm font-medium text-slate-700 mb-1">Nama <span class="text-red-500">*</span></label>
+                <input type="text" name="nama" id="petani_nama" value="{{ old('nama') }}" required
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+            </div>
+
+            <div>
+                <label for="petani_no_hp" class="block text-sm font-medium text-slate-700 mb-1">No HP</label>
+                <input type="text" name="no_hp" id="petani_no_hp" value="{{ old('no_hp') }}"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+            </div>
+
+            <div>
+                <label for="petani_alamat" class="block text-sm font-medium text-slate-700 mb-1">Alamat</label>
+                <textarea name="alamat" id="petani_alamat" rows="2"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">{{ old('alamat') }}</textarea>
+            </div>
+
+            <div>
+                <label for="petani_status" class="block text-sm font-medium text-slate-700 mb-1">Status <span class="text-red-500">*</span></label>
+                <select name="status" id="petani_status" required
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                    <option value="aktif" @selected(old('status', 'aktif') === 'aktif')>Aktif</option>
+                    <option value="nonaktif" @selected(old('status') === 'nonaktif')>Nonaktif</option>
+                </select>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+                <button type="button" data-modal-close="petani-add-modal" class="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg text-sm hover:bg-slate-50">Batal</button>
+                <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-lg text-sm font-medium hover:bg-brand-700">Simpan</button>
+            </div>
+        </form>
+    </x-modal>
 @endsection
+
+@push('scripts')
+    @if ($errors->any())
+        <script>window.openModal('petani-add-modal');</script>
+    @endif
+@endpush

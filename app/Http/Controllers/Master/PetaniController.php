@@ -31,14 +31,9 @@ class PetaniController extends Controller
 
         $petanis = $query->latest()->paginate(10)->withQueryString();
 
-        return view('master.petani.index', compact('petanis'));
-    }
-
-    public function create()
-    {
         $kode = $this->codeGenerator->generatePetaniCode();
 
-        return view('master.petani.create', compact('kode'));
+        return view('master.petani.index', compact('petanis', 'kode'));
     }
 
     public function store(Request $request)

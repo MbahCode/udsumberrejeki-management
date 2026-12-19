@@ -31,14 +31,9 @@ class SupplierController extends Controller
 
         $suppliers = $query->latest()->paginate(10)->withQueryString();
 
-        return view('master.supplier.index', compact('suppliers'));
-    }
-
-    public function create()
-    {
         $kode = $this->codeGenerator->generateSupplierCode();
 
-        return view('master.supplier.create', compact('kode'));
+        return view('master.supplier.index', compact('suppliers', 'kode'));
     }
 
     public function store(Request $request)

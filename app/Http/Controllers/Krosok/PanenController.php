@@ -58,15 +58,9 @@ class PanenController extends Controller
         $totalNilai = (clone $query)->sum('total_harga');
 
         $harvests = $query->latest('tanggal')->latest('id')->paginate(10)->withQueryString();
-
-        return view('krosok.panen.index', compact('harvests', 'totalKg', 'totalNilai'));
-    }
-
-    public function create()
-    {
         $petaniNames = Petani::orderBy('nama')->pluck('nama')->unique()->values();
 
-        return view('krosok.panen.create', compact('petaniNames'));
+        return view('krosok.panen.index', compact('harvests', 'totalKg', 'totalNilai', 'petaniNames'));
     }
 
     public function store(Request $request)

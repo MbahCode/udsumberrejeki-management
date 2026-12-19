@@ -34,15 +34,9 @@ class CustomerController extends Controller
         }
 
         $customers = $query->latest()->paginate(10)->withQueryString();
-
-        return view('master.customer.index', compact('customers'));
-    }
-
-    public function create()
-    {
         $kode = $this->codeGenerator->generateCustomerCode();
 
-        return view('master.customer.create', compact('kode'));
+        return view('master.customer.index', compact('customers', 'kode'));
     }
 
     public function store(Request $request)

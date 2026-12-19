@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Data Produk')
 @section('subtitle', 'Kelola data produk jadi')
@@ -28,7 +28,7 @@
             <button type="submit" class="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg text-sm hover:bg-slate-50">Filter</button>
             <a href="{{ route('master.produk.index') }}" class="px-4 py-2 text-slate-500 text-sm hover:text-slate-700">Reset</a>
         </form>
-        <a href="{{ route('master.produk.create') }}" class="px-4 py-2 bg-brand-600 text-white rounded-lg text-sm font-medium hover:bg-brand-700">+ Tambah Produk</a>
+        <button type="button" data-modal-open="produk-add-modal" class="px-4 py-2 bg-brand-600 text-white rounded-lg text-sm font-medium hover:bg-brand-700">+ Tambah Produk</button>
     </div>
 
     <div id="table-container">
@@ -67,15 +67,17 @@
                                     <span class="px-2 py-1 text-xs font-medium text-slate-600 bg-slate-100 rounded">Nonaktif</span>
                                 @endif
                             </td>
-                            <td class="px-4 py-3 whitespace-nowrap text-center text-sm">
-                                <a href="{{ route('master.produk.show', $produk) }}" class="text-brand-600 hover:text-brand-800 mr-3">Detail</a>
-                                <a href="{{ route('master.produk.edit', $produk) }}" class="text-amber-600 hover:text-amber-800 mr-3">Edit</a>
-                                <form action="{{ route('master.produk.destroy', $produk) }}" method="POST" class="inline"
-                                    onsubmit="return confirm('Hapus data produk {{ $produk->nama }}?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:text-red-800">Hapus</button>
-                                </form>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <div class="flex items-center justify-center gap-1.5">
+                                    <a href="{{ route('master.produk.show', $produk) }}" title="Detail" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-600 transition hover:bg-brand-50"><x-icon name="eye" class="h-4 w-4" /></a>
+                                    <a href="{{ route('master.produk.edit', $produk) }}" title="Edit" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-indigo-600 transition hover:bg-indigo-50"><x-icon name="pencil" class="h-4 w-4" /></a>
+                                    <form action="{{ route('master.produk.destroy', $produk) }}" method="POST" class="inline"
+                                        data-confirm data-confirm-title="Hapus produk?" data-confirm-message="Data produk {{ $produk->nama }} akan dihapus. Lanjutkan?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" title="Hapus" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-600 transition hover:bg-red-50"><x-icon name="trash" class="h-4 w-4" /></button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -92,4 +94,70 @@
         {{ $products->withQueryString()->links() }}
     </div>
     </div>
+
+    <x-modal id="produk-add-modal" title="Tambah Produk" subtitle="Masukkan data produk jadi baru">
+        <form action="{{ route('master.produk.store') }}" method="POST" class="space-y-4">
+            @csrf
+            @include('partials.errors')
+
+            <div>
+                <label for="prod_kode" class="block text-sm font-medium text-slate-700 mb-1">Kode Produk</label>
+                <input type="text" name="kode" id="prod_kode" value="{{ old('kode', $kode) }}" readonly
+                    class="w-full rounded-lg border border-slate-300 bg-slate-100 px-3 py-2 text-sm text-slate-600 focus:outline-none">
+            </div>
+
+            <div>
+                <label for="prod_nama" class="block text-sm font-medium text-slate-700 mb-1">Nama Produk <span class="text-red-500">*</span></label>
+                <input type="text" name="nama" id="prod_nama" value="{{ old('nama') }}" required
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div>
+                    <label for="prod_satuan" class="block text-sm font-medium text-slate-700 mb-1">Satuan <span class="text-red-500">*</span></label>
+                    <select name="satuan" id="prod_satuan" required
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                        <option value="pcs" @selected(old('satuan', 'pcs') === 'pcs')>PCS</option>
+                        <option value="ball" @selected(old('satuan') === 'ball')>Ball</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="prod_harga" class="block text-sm font-medium text-slate-700 mb-1">Harga Jual (Rp) <span class="text-red-500">*</span></label>
+                    <input type="number" step="0.01" min="0" name="harga_jual_default" id="prod_harga" value="{{ old('harga_jual_default', 0) }}" required
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                </div>
+                <div>
+                    <label for="prod_min_stok" class="block text-sm font-medium text-slate-700 mb-1">Min Stok <span class="text-red-500">*</span></label>
+                    <input type="number" min="0" name="min_stok" id="prod_min_stok" value="{{ old('min_stok', 0) }}" required
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label for="prod_deskripsi" class="block text-sm font-medium text-slate-700 mb-1">Deskripsi</label>
+                <textarea name="deskripsi" id="prod_deskripsi" rows="2"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">{{ old('deskripsi') }}</textarea>
+            </div>
+
+            <div>
+                <label for="prod_status" class="block text-sm font-medium text-slate-700 mb-1">Status <span class="text-red-500">*</span></label>
+                <select name="status" id="prod_status" required
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
+                    <option value="aktif" @selected(old('status', 'aktif') === 'aktif')>Aktif</option>
+                    <option value="nonaktif" @selected(old('status') === 'nonaktif')>Nonaktif</option>
+                </select>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+                <button type="button" data-modal-close="produk-add-modal" class="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg text-sm hover:bg-slate-50">Batal</button>
+                <button type="submit" class="px-4 py-2 bg-brand-600 text-white rounded-lg text-sm font-medium hover:bg-brand-700">Simpan</button>
+            </div>
+        </form>
+    </x-modal>
 @endsection
+
+@push('scripts')
+    @if ($errors->any())
+        <script>window.openModal('produk-add-modal');</script>
+    @endif
+@endpush

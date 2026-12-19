@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers\Laporan;
 
+use App\Exports\KeuanganExport;
+use App\Exports\RekapanExport;
+use App\Exports\UtangPiutangExport;
 use App\Http\Controllers\Controller;
 use App\Models\CashTransaction;
 use App\Models\Customer;
+use App\Models\KrosokHarvest;
 use App\Models\Payable;
 use App\Models\Petani;
 use App\Models\Production;
@@ -14,8 +18,10 @@ use App\Models\Supplier;
 use App\Services\FinanceService;
 use App\Services\StockKrosokService;
 use App\Services\StockProductService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Maatwebsite\Excel\Facades\Excel;
 
 class LaporanController extends Controller
 {
@@ -288,5 +294,91 @@ class LaporanController extends Controller
         $saldoTotal = $saldoKas + $saldoBank;
 
         return view('laporan.kas', compact('saldoKas', 'saldoBank', 'saldoTotal'));
+    }
+
+    public function exportKeuangan(Request $request)
+    {
+        [$dari, $sampai, $transactions] = $this->buildKeuanganData($request);
+
+        return Excel::download(new KeuanganExport($transactions, $dari, $sampai), "laporan-keuangan-{$dari}-sd-{$sampai}.xlsx");
+    }
+
+    public function pdfKeuangan(Request $request)
+    {
+        [$dari, $sampai, $transactions, $masuk, $keluar, $byKategori] = $this->buildKeuanganData($request);
+
+        $pdf = Pdf::loadView('laporan.pdf.keuangan', compact('dari', 'sampai', 'transactions', 'masuk', 'keluar', 'byKategori') + ['selisih' => $masuk - $keluar])->setPaper('a4', 'portrait');
+
+        return $pdf->download("laporan-keuangan-{$dari}-sd-{$sampai}.pdf");
+    }
+
+    public function exportUtangPiutang(Request $request)
+    {
+        [$receivables, $payables] = $this->buildUtangPiutangData($request);
+
+        return Excel::download(new UtangPiutangExport($receivables, $payables), 'laporan-utang-piutang.xlsx');
+    }
+
+    public function pdfUtangPiutang(Request $request)
+    {
+        [$receivables, $payables, $totalPiutang, $totalHutang] = $this->buildUtangPiutangData($request);
+
+        $pdf = Pdf::loadView('laporan.pdf.utang-piutang', compact('receivables', 'payables', 'totalPiutang', 'totalHutang'))->setPaper('a4', 'portrait');
+
+        return $pdf->download('laporan-utang-piutang.pdf');
+    }
+
+    public function rekapan(Request $request)
+    {
+        $data = $this->buildRekapanData($request);
+
+        return view('laporan.rekapan', $data);
+    }
+
+    public function exportRekapan(Request $request)
+    {
+        $data = $this->buildRekapanData($request);
+
+        return Excel::download(new RekapanExport($data), 'rekapan-keseluruhan-garam.xlsx');
+    }
+
+    public function pdfRekapan(Request $request)
+    {
+        $data = $this->buildRekapanData($request);
+
+        $pdf = Pdf::loadView('laporan.pdf.rekapan', $data)->setPaper('a4', 'portrait');
+
+        return $pdf->download('rekapan-keseluruhan-garam.pdf');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildRekapanData(Request $request): array
+    {
+        $dari = $request->get('tanggal_dari', now()->startOfMonth()->toDateString());
+        $sampai = $request->get('tanggal_sampai', now()->toDateString());
+
+        $kasMasuk = (float) CashTransaction::where('tipe', 'masuk')->whereDate('tanggal', '>=', $dari)->whereDate('tanggal', '<=', $sampai)->sum('jumlah');
+        $kasKeluar = (float) CashTransaction::where('tipe', 'keluar')->whereDate('tanggal', '>=', $dari)->whereDate('tanggal', '<=', $sampai)->sum('jumlah');
+        $totalPiutang = (float) Receivable::whereIn('status', ['belum_lunas', 'sebagian'])->sum('sisa');
+        $totalHutang = (float) Payable::whereIn('status', ['belum_lunas', 'sebagian'])->sum('sisa');
+
+        $stokKrosok = (float) $this->stockKrosokService->getCurrentStock();
+        $productStocks = $this->stockProductService->getAllProductStocks();
+        $kotak = collect($productStocks)->first(fn ($r) => str_contains(strtolower($r['product']->nama ?? ''), 'kotak'));
+        $halus = collect($productStocks)->first(fn ($r) => str_contains(strtolower($r['product']->nama ?? ''), 'halus'));
+        $stokKotak = (float) ($kotak['stock'] ?? 0);
+        $stokHalus = (float) ($halus['stock'] ?? 0);
+
+        $totalPenjualan = (float) Sale::whereDate('tanggal', '>=', $dari)->whereDate('tanggal', '<=', $sampai)->sum('total');
+        $totalPanenKg = (float) KrosokHarvest::whereDate('tanggal', '>=', $dari)->whereDate('tanggal', '<=', $sampai)->sum('qty_kg');
+        $totalProduksiBatch = (int) Production::whereDate('tanggal_produksi', '>=', $dari)->whereDate('tanggal_produksi', '<=', $sampai)->count();
+
+        return compact(
+            'dari', 'sampai', 'kasMasuk', 'kasKeluar',
+            'totalPiutang', 'totalHutang', 'stokKrosok', 'stokKotak', 'stokHalus',
+            'totalPenjualan', 'totalPanenKg', 'totalProduksiBatch'
+        ) + ['kasSelisih' => $kasMasuk - $kasKeluar];
     }
 }

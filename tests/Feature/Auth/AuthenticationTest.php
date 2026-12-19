@@ -27,12 +27,13 @@ class AuthenticationTest extends TestCase
     public function test_users_can_authenticate(): void
     {
         $user = User::factory()->create([
-            'password' => 'password',
+            'username' => 'admin123',
+            'password' => 'admin123',
         ]);
 
         $response = $this->post('/login', [
-            'email' => $user->email,
-            'password' => 'password',
+            'username' => 'admin123',
+            'password' => 'admin123',
         ]);
 
         $this->assertAuthenticatedAs($user);
@@ -41,12 +42,12 @@ class AuthenticationTest extends TestCase
 
     public function test_users_cannot_authenticate_with_invalid_password(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['username' => 'admin123']);
 
         $this->post('/login', [
-            'email' => $user->email,
+            'username' => $user->username,
             'password' => 'wrong-password',
-        ])->assertSessionHasErrors('email');
+        ])->assertSessionHasErrors('username');
 
         $this->assertGuest();
     }

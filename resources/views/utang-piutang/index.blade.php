@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Utang & Piutang')
 @section('subtitle', 'Kelola tagihan yang belum dibayar dan catat pelunasan')
@@ -66,7 +66,7 @@
                             <td class="whitespace-nowrap px-5 py-3 text-right font-medium text-amber-600">Rp {{ number_format($receivable->sisa, 0, ',', '.') }}</td>
                             <td class="whitespace-nowrap px-5 py-3 text-center">
                                 <div class="flex items-center justify-center gap-3">
-                                    <button type="button" class="bayar-toggle text-brand-600 hover:text-brand-800" data-target="piutang-{{ $receivable->id }}">Bayar</button>
+                                    <button type="button" class="bayar-toggle inline-flex items-center gap-1.5 rounded-lg bg-brand-50 px-2.5 py-1.5 text-xs font-medium text-brand-700 transition hover:bg-brand-100" data-target="piutang-{{ $receivable->id }}"><x-icon name="wallet" class="h-3.5 w-3.5" />Bayar</button>
                                     @if ($receivable->payments->isNotEmpty())
                                         <button type="button" class="bayar-toggle text-slate-500 hover:text-slate-700" data-target="piutang-riwayat-{{ $receivable->id }}">Riwayat ({{ $receivable->payments->count() }})</button>
                                     @endif
@@ -114,15 +114,15 @@
                                             <div class="flex items-center justify-between py-2 text-sm">
                                                 <div>
                                                     <p class="text-slate-700">{{ $payment->tanggal_bayar?->format('d/m/Y') }}</p>
-                                                    <p class="text-xs capitalize text-slate-400">{{ $payment->metode }}{{ $payment->no_bukti ? ' · '.$payment->no_bukti : '' }}</p>
+                                                    <p class="text-xs capitalize text-slate-400">{{ $payment->metode }}{{ $payment->no_bukti ? ' Â· '.$payment->no_bukti : '' }}</p>
                                                     <x-bukti-links :payment="$payment" />
                                                 </div>
                                                 <div class="flex items-center gap-3">
                                                     <span class="font-medium text-slate-800">Rp {{ number_format($payment->jumlah_bayar, 0, ',', '.') }}</span>
-                                                    <form action="{{ route('utang-piutang.pembayaran.destroy', $payment) }}" method="POST" onsubmit="return confirm('Hapus pembayaran ini?')">
+                                                    <form action="{{ route('utang-piutang.pembayaran.destroy', $payment) }}" method="POST" data-confirm data-confirm-title="Hapus pembayaran?" data-confirm-message="Pembayaran ini akan dihapus. Lanjutkan?">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" class="text-xs text-red-600 hover:text-red-800">Hapus</button>
+                                                        <button type="submit" title="Hapus" class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-red-600 transition hover:bg-red-50"><x-icon name="trash" class="h-3.5 w-3.5" /></button>
                                                     </form>
                                                 </div>
                                             </div>
@@ -171,7 +171,7 @@
                             <td class="whitespace-nowrap px-5 py-3 text-right font-medium text-red-600">Rp {{ number_format($payable->sisa, 0, ',', '.') }}</td>
                             <td class="whitespace-nowrap px-5 py-3 text-center">
                                 <div class="flex items-center justify-center gap-3">
-                                    <button type="button" class="bayar-toggle text-brand-600 hover:text-brand-800" data-target="hutang-{{ $payable->id }}">Bayar</button>
+                                    <button type="button" class="bayar-toggle inline-flex items-center gap-1.5 rounded-lg bg-brand-50 px-2.5 py-1.5 text-xs font-medium text-brand-700 transition hover:bg-brand-100" data-target="hutang-{{ $payable->id }}"><x-icon name="wallet" class="h-3.5 w-3.5" />Bayar</button>
                                     @if ($payable->payments->isNotEmpty())
                                         <button type="button" class="bayar-toggle text-slate-500 hover:text-slate-700" data-target="hutang-riwayat-{{ $payable->id }}">Riwayat ({{ $payable->payments->count() }})</button>
                                     @endif
@@ -219,15 +219,15 @@
                                             <div class="flex items-center justify-between py-2 text-sm">
                                                 <div>
                                                     <p class="text-slate-700">{{ $payment->tanggal_bayar?->format('d/m/Y') }}</p>
-                                                    <p class="text-xs capitalize text-slate-400">{{ $payment->metode }}{{ $payment->no_bukti ? ' · '.$payment->no_bukti : '' }}</p>
+                                                    <p class="text-xs capitalize text-slate-400">{{ $payment->metode }}{{ $payment->no_bukti ? ' Â· '.$payment->no_bukti : '' }}</p>
                                                     <x-bukti-links :payment="$payment" />
                                                 </div>
                                                 <div class="flex items-center gap-3">
                                                     <span class="font-medium text-slate-800">Rp {{ number_format($payment->jumlah_bayar, 0, ',', '.') }}</span>
-                                                    <form action="{{ route('utang-piutang.pembayaran.destroy', $payment) }}" method="POST" onsubmit="return confirm('Hapus pembayaran ini?')">
+                                                    <form action="{{ route('utang-piutang.pembayaran.destroy', $payment) }}" method="POST" data-confirm data-confirm-title="Hapus pembayaran?" data-confirm-message="Pembayaran ini akan dihapus. Lanjutkan?">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" class="text-xs text-red-600 hover:text-red-800">Hapus</button>
+                                                        <button type="submit" title="Hapus" class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-red-600 transition hover:bg-red-50"><x-icon name="trash" class="h-3.5 w-3.5" /></button>
                                                     </form>
                                                 </div>
                                             </div>

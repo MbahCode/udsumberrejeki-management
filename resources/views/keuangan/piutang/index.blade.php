@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Piutang')
 @section('subtitle', 'Daftar piutang customer')
@@ -69,7 +69,7 @@
                             </td>
                             <td class="px-4 py-3 whitespace-nowrap text-center text-sm">
                                 @if ($receivable->status !== 'lunas')
-                                    <button type="button" class="bayar-toggle text-brand-600 hover:text-brand-800" data-target="bayar-{{ $receivable->id }}">Bayar</button>
+                                    <button type="button" class="bayar-toggle inline-flex items-center gap-1.5 rounded-lg bg-brand-50 px-2.5 py-1.5 text-xs font-medium text-brand-700 transition hover:bg-brand-100" data-target="bayar-{{ $receivable->id }}"><x-icon name="wallet" class="h-3.5 w-3.5" />Bayar</button>
                                 @else
                                     <span class="text-slate-400">-</span>
                                 @endif

@@ -18,9 +18,19 @@
                     class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none">
             </div>
             <button type="submit" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Terapkan</button>
+            <a href="{{ route('laporan.keuangan.export', ['tanggal_dari' => $dari, 'tanggal_sampai' => $sampai]) }}"
+                class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+                <x-icon name="table" class="h-4 w-4" />
+                <span>Excel</span>
+            </a>
+            <a href="{{ route('laporan.keuangan.pdf', ['tanggal_dari' => $dari, 'tanggal_sampai' => $sampai]) }}"
+                class="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700">
+                <x-icon name="document" class="h-4 w-4" />
+                <span>PDF</span>
+            </a>
             <a href="{{ route('laporan.keuangan.cetak', ['tanggal_dari' => $dari, 'tanggal_sampai' => $sampai]) }}" target="_blank"
                 class="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
-                <x-icon name="document" class="h-4 w-4" />
+                <x-icon name="printer" class="h-4 w-4" />
                 <span>Cetak</span>
             </a>
         </form>

@@ -89,7 +89,7 @@ class KasController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $validated = $request->validateWithBag('kasAdd', [
             'tanggal' => 'required|date',
             'tipe' => 'required|in:masuk,keluar',
             'jumlah' => 'required|numeric|min:1',
@@ -113,12 +113,7 @@ class KasController extends Controller
 
     public function edit(CashTransaction $keuangan)
     {
-        if ($keuangan->sumber_ref !== null) {
-            return redirect()->route('keuangan.kas.index')
-                ->with('error', 'Transaksi otomatis (dari penjualan/panen) tidak bisa diubah dari sini.');
-        }
-
-        return view('keuangan.kas.edit', compact('keuangan'));
+        return redirect()->route('keuangan.kas.index');
     }
 
     public function update(Request $request, CashTransaction $keuangan)
@@ -128,7 +123,7 @@ class KasController extends Controller
                 ->with('error', 'Transaksi otomatis (dari penjualan/panen) tidak bisa diubah dari sini.');
         }
 
-        $validated = $request->validate([
+        $validated = $request->validateWithBag('kasEdit'.$keuangan->id, [
             'tanggal' => 'required|date',
             'tipe' => 'required|in:masuk,keluar',
             'jumlah' => 'required|numeric|min:1',

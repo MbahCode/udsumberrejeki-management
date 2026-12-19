@@ -33,8 +33,8 @@
                                     <span class="px-2 py-1 text-xs font-medium text-green-700 bg-green-100 rounded">Aman</span>
                                 @endif
                             </td>
-                            <td class="px-4 py-3 whitespace-nowrap text-center text-sm">
-                                <a href="{{ route('produk-jadi.stok.show', $row['product']) }}" class="text-brand-600 hover:text-brand-800">Detail</a>
+                            <td class="px-4 py-3 whitespace-nowrap text-center">
+                                <a href="{{ route('produk-jadi.stok.show', $row['product']) }}" title="Detail" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-600 transition hover:bg-brand-50"><x-icon name="eye" class="h-4 w-4" /></a>
                             </td>
                         </tr>
                     @empty

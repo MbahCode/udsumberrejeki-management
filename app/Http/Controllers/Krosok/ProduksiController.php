@@ -44,15 +44,9 @@ class ProduksiController extends Controller
         $totalKrosok = (clone $query)->sum('total_kg_pakai');
 
         $productions = $query->latest('tanggal_produksi')->latest('id')->paginate(10)->withQueryString();
-
-        return view('krosok.produksi.index', compact('productions', 'totalKotak', 'totalHalus', 'totalKrosok'));
-    }
-
-    public function create()
-    {
         $stokKrosok = $this->stockService->getCurrentStock();
 
-        return view('krosok.produksi.create', compact('stokKrosok'));
+        return view('krosok.produksi.index', compact('productions', 'totalKotak', 'totalHalus', 'totalKrosok', 'stokKrosok'));
     }
 
     public function store(Request $request)

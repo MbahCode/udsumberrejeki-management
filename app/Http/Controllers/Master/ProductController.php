@@ -43,14 +43,9 @@ class ProductController extends Controller
             return $product;
         });
 
-        return view('master.produk.index', compact('products'));
-    }
-
-    public function create()
-    {
         $kode = $this->codeGenerator->generateProductCode();
 
-        return view('master.produk.create', compact('kode'));
+        return view('master.produk.index', compact('products', 'kode'));
     }
 
     public function store(Request $request)

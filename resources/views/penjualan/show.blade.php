@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Detail Penjualan')
 @section('subtitle', 'Rincian transaksi dan pembayaran')
@@ -8,7 +8,7 @@
         class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Cetak Nota</a>
     <a href="{{ route('penjualan.edit', $sale) }}"
         class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Edit</a>
-    <form action="{{ route('penjualan.destroy', $sale) }}" method="POST" onsubmit="return confirm('Hapus penjualan {{ $sale->kode_invoice }}?')">
+    <form action="{{ route('penjualan.destroy', $sale) }}" method="POST" data-confirm data-confirm-message="Hapus penjualan {{ $sale->kode_invoice }}?">
         @csrf
         @method('DELETE')
         <button type="submit" class="rounded-lg border border-red-200 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50">Hapus</button>
@@ -76,7 +76,7 @@
                 </div>
             </div>
 
-            <x-bukti-panel :owner="$sale" :action="route('penjualan.bukti.store', $sale)" title="Bukti Transaksi Penjualan" />
+            <x-bukti-panel :owner="$sale" :action="route('penjualan.bukti.store', $sale)" title="Bukti Transaksi Penjualan" jenis="bukti_nota" />
         </div>
 
         <div class="space-y-6">
@@ -170,7 +170,7 @@
                                 </div>
                                 <div class="flex items-center gap-3">
                                     <span class="font-medium text-slate-800">Rp {{ number_format($payment->jumlah_bayar, 0, ',', '.') }}</span>
-                                    <form action="{{ route('utang-piutang.pembayaran.destroy', $payment) }}" method="POST" onsubmit="return confirm('Hapus pembayaran ini?')">
+                                    <form action="{{ route('utang-piutang.pembayaran.destroy', $payment) }}" method="POST" data-confirm data-confirm-message="Hapus pembayaran ini?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-xs text-red-600 hover:text-red-800">Hapus</button>
