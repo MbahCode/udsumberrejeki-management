@@ -15,7 +15,7 @@ return [
     |
     */
 
-    'default' => env('CACHE_STORE', 'database'),
+    'default' => env('CACHE_STORE', env('VERCEL') ? 'file' : 'database'),
 
     /*
     |--------------------------------------------------------------------------
@@ -49,8 +49,8 @@ return [
 
         'file' => [
             'driver' => 'file',
-            'path' => storage_path('framework/cache/data'),
-            'lock_path' => storage_path('framework/cache/locks'),
+            'path' => env('CACHE_PATH', env('VERCEL') ? '/tmp' : storage_path('framework/cache/data')),
+            'lock_path' => env('CACHE_LOCK_PATH', env('VERCEL') ? '/tmp' : storage_path('framework/cache/locks')),
         ],
 
         'storage' => [
