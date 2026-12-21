@@ -3,19 +3,15 @@
 @section('title', 'Detail Petani')
 @section('subtitle', $petani->nama)
 
-@section('content')
-    <div class="flex items-center justify-between mb-4">
-        <a href="{{ route('master.petani.index') }}" class="text-sm text-slate-500 hover:text-slate-700">&larr; Kembali ke daftar petani</a>
-        <div class="flex gap-2">
-            <a href="{{ route('master.petani.edit', $petani) }}" class="px-4 py-2 bg-amber-500 text-white rounded-lg text-sm font-medium hover:bg-amber-600">Edit</a>
-            <form action="{{ route('master.petani.destroy', $petani) }}" method="POST" data-confirm data-confirm-message="Hapus data petani ini?">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="px-4 py-2 bg-white border border-red-300 text-red-600 rounded-lg text-sm hover:bg-red-50">Hapus</button>
-            </form>
-        </div>
-    </div>
+@section('actions')
+    <x-detail-actions
+        :back="route('master.petani.index')"
+        :edit="route('master.petani.edit', $petani)"
+        :destroy="route('master.petani.destroy', $petani)"
+        confirm="Hapus data petani ini?" />
+@endsection
 
+@section('content')
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 lg:col-span-1">
             <h3 class="text-lg font-semibold text-slate-800 mb-4">Informasi Petani</h3>

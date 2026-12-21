@@ -1,4 +1,4 @@
-@props(['id', 'title', 'subtitle' => null, 'size' => 'md'])
+@props(['id', 'title', 'subtitle' => null, 'size' => 'md', 'bodyClass' => 'px-6 py-5'])
 
 @php
     $sizeClass = match ($size) {
@@ -15,15 +15,13 @@
         <div class="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4">
             <div>
                 <h3 id="{{ $id }}-title" class="text-base font-semibold text-slate-800">{{ $title }}</h3>
-                @if ($subtitle)
-                    <p class="mt-0.5 text-sm text-slate-500">{{ $subtitle }}</p>
-                @endif
+                <p id="{{ $id }}-subtitle" class="mt-0.5 text-sm text-slate-500 {{ $subtitle ? '' : 'hidden' }}">{{ $subtitle }}</p>
             </div>
             <button type="button" data-modal-close="{{ $id }}" class="-mr-1 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600" aria-label="Tutup">
                 <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
             </button>
         </div>
-        <div class="px-6 py-5">
+        <div class="{{ $bodyClass }}">
             {{ $slot }}
         </div>
     </div>

@@ -18,9 +18,12 @@
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h3 class="text-base font-semibold text-slate-800">{{ $title }}</h3>
         @if ($isComplete)
-            <span class="rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700">Ada</span>
+            <span class="inline-flex items-center gap-1 rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700">
+                <x-icon name="check" class="h-3.5 w-3.5" />
+                <span>Lengkap tersimpan</span>
+            </span>
         @elseif ($attachments->only(array_keys($jenisList))->isNotEmpty())
-            <span class="rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700">Sebagian</span>
+            <span class="rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700">Sebagian tersimpan</span>
         @else
             <span class="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-500">Belum ada bukti</span>
         @endif
@@ -29,8 +32,12 @@
     <div class="grid grid-cols-1 gap-3 {{ $single ? '' : 'sm:grid-cols-3' }}">
         @foreach ($jenisList as $jenisKey => $label)
             @php $attachment = $attachments->get($jenisKey); @endphp
-            <div class="overflow-hidden rounded-xl border border-slate-200">
+            <div class="relative overflow-hidden rounded-xl border border-slate-200">
                 @if ($attachment)
+                    <span class="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-emerald-600/95 px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm">
+                        <x-icon name="check" class="h-3 w-3" />
+                        <span>Tersimpan</span>
+                    </span>
                     <a href="{{ $attachment->url }}" target="_blank" rel="noopener" class="block">
                         <img src="{{ $attachment->url }}" alt="{{ $label }}"
                             class="h-28 {{ $single ? 'w-full' : 'w-full' }} bg-slate-50 object-cover transition hover:opacity-90">

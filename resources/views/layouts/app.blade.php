@@ -73,6 +73,28 @@
     };
 @endphp
 
+@if (request()->boolean('embed'))
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', 'Detail') - UD Sumber Rejeki</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-white text-slate-700 antialiased">
+    <div id="detail-embed" data-title="@yield('title', 'Detail')" @hasSection('subtitle') data-subtitle="@yield('subtitle')" @endif>
+        @hasSection('actions')
+            <div id="detail-embed-actions" class="mb-4 flex flex-wrap items-center gap-2">@yield('actions')</div>
+        @endif
+        <div id="detail-embed-content">
+            @yield('content')
+        </div>
+    </div>
+    @stack('scripts')
+</body>
+</html>
+@else
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -224,20 +246,6 @@
                             <div class="flex flex-wrap items-center gap-2">@yield('actions')</div>
                         @endif
                     </div>
-
-                    @if (session('success'))
-                        <div class="mb-4 flex items-start gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
-                            <x-icon name="document" class="h-5 w-5 shrink-0 text-green-600" />
-                            <span>{{ session('success') }}</span>
-                        </div>
-                    @endif
-
-                    @if (session('error'))
-                        <div class="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-                            <x-icon name="close" class="h-5 w-5 shrink-0 text-red-600" />
-                            <span>{{ session('error') }}</span>
-                        </div>
-                    @endif
 
                     @yield('content')
                 </div>
@@ -432,6 +440,9 @@
         })();
     </script>
 
+    <x-detail-modal />
+    <x-edit-modal />
+    <x-pdf-preview />
     <x-toast />
     <x-confirm-modal />
     <script>
@@ -442,6 +453,7 @@
             m.classList.remove('hidden');
             m.classList.add('flex');
             document.body.classList.add('overflow-hidden');
+            document.dispatchEvent(new CustomEvent('modal:opened', { detail: { id: id } }));
             const first = m.querySelector('input:not([type="hidden"]), select, textarea');
             if (first) setTimeout(function () { first.focus(); }, 60);
         };
@@ -453,6 +465,7 @@
             if (!document.querySelector('.fixed.inset-0.flex:not(.hidden)')) {
                 document.body.classList.remove('overflow-hidden');
             }
+            document.dispatchEvent(new CustomEvent('modal:closed', { detail: { id: id } }));
         };
         document.addEventListener('click', function (e) {
             const opener = e.target.closest('[data-modal-open]');
@@ -462,24 +475,578 @@
         });
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {
-                document.querySelectorAll('[data-modal].flex:not(.hidden)').forEach(function (m) { window.closeModal(m.id); });
+                const confirmModal = document.getElementById('confirm-modal');
+                if (confirmModal && !confirmModal.classList.contains('hidden')) return;
+                const openModals = document.querySelectorAll('[data-modal].flex:not(.hidden)');
+                if (openModals.length) {
+                    window.closeModal(openModals[openModals.length - 1].id);
+                }
             }
         });
     </script>
     <script>
         (function () {
-            // Toast auto-hide
-            const toast = document.getElementById('app-toast');
-            if (toast) {
-                setTimeout(function () {
-                    toast.style.transition = 'opacity .4s, transform .4s';
-                    toast.style.opacity = '0';
-                    toast.style.transform = 'translateY(-8px)';
-                    setTimeout(function () { toast.remove(); }, 400);
-                }, 4000);
-                toast.querySelector('[data-toast-close]')?.addEventListener('click', function () { toast.remove(); });
+            function dismissToast(toast) {
+                if (!toast || toast.dataset.toastDismissed === '1') return;
+                toast.dataset.toastDismissed = '1';
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(function () { toast.remove(); }, 300);
             }
 
+            function scheduleToast(toast) {
+                if (toast.dataset.toastScheduled === '1') return;
+                toast.dataset.toastScheduled = '1';
+                const type = toast.dataset.toastType || 'info';
+                const timeout = Number(toast.dataset.toastTimeout || (type === 'error' ? 7000 : 4500));
+                setTimeout(function () { dismissToast(toast); }, timeout);
+            }
+
+            document.querySelectorAll('[data-toast-item]').forEach(scheduleToast);
+            document.addEventListener('click', function (e) {
+                const close = e.target.closest('[data-toast-close]');
+                if (!close) return;
+                dismissToast(close.closest('[data-toast-item]'));
+            });
+        })();
+    </script>
+    <script>
+        // Detail popup: loads the show page in embed mode without leaving the current page.
+        (function () {
+            const modal = document.getElementById('detail-modal');
+            if (!modal) return;
+
+            const contentEl = document.getElementById('detail-modal-content');
+            const actionsEl = document.getElementById('detail-modal-actions');
+            const loadingEl = document.getElementById('detail-modal-loading');
+            const errorEl = document.getElementById('detail-modal-error');
+            const retryEl = document.getElementById('detail-modal-retry');
+            const openPageEl = document.getElementById('detail-modal-open-page');
+            const titleEl = document.getElementById('detail-modal-title');
+            const subtitleEl = document.getElementById('detail-modal-subtitle');
+
+            if (!contentEl || !actionsEl || !loadingEl || !errorEl) return;
+
+            let controller = null;
+            let requestNumber = 0;
+            let lastTrigger = null;
+            let currentUrl = null;
+
+            function clearDetail() {
+                contentEl.innerHTML = '';
+                actionsEl.innerHTML = '';
+                actionsEl.classList.add('hidden');
+            }
+
+            function setLoading() {
+                clearDetail();
+                loadingEl.classList.remove('hidden');
+                errorEl.classList.add('hidden');
+                titleEl.textContent = 'Memuat detail...';
+                if (subtitleEl) {
+                    subtitleEl.textContent = '';
+                    subtitleEl.classList.add('hidden');
+                }
+            }
+
+            function setError(url) {
+                loadingEl.classList.add('hidden');
+                clearDetail();
+                errorEl.classList.remove('hidden');
+                titleEl.textContent = 'Gagal Memuat Detail';
+                if (subtitleEl) {
+                    subtitleEl.textContent = 'Periksa koneksi Anda lalu coba lagi.';
+                    subtitleEl.classList.remove('hidden');
+                }
+                if (openPageEl) openPageEl.href = url;
+            }
+
+            function runScripts(doc) {
+                doc.querySelectorAll('body > script').forEach(function (oldScript) {
+                    const script = document.createElement('script');
+                    Array.from(oldScript.attributes).forEach(function (attr) {
+                        script.setAttribute(attr.name, attr.value);
+                    });
+                    script.textContent = oldScript.textContent;
+                    contentEl.appendChild(script);
+                });
+            }
+
+            async function loadDetail(url) {
+                if (controller) controller.abort();
+                const myRequest = ++requestNumber;
+                controller = new AbortController();
+                currentUrl = url;
+
+                setLoading();
+
+                const target = new URL(url, window.location.href);
+                target.searchParams.set('embed', '1');
+
+                try {
+                    const response = await fetch(target.toString(), {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'text/html',
+                        },
+                        credentials: 'same-origin',
+                        signal: controller.signal,
+                    });
+
+                    if (!response.ok) throw new Error('Detail request failed');
+                    const html = await response.text();
+                    if (myRequest !== requestNumber) return;
+
+                    const doc = new DOMParser().parseFromString(html, 'text/html');
+                    const root = doc.getElementById('detail-embed');
+                    if (!root) throw new Error('Detail content not found');
+
+                    titleEl.textContent = root.dataset.title || 'Detail';
+                    if (subtitleEl) {
+                        const subtitle = root.dataset.subtitle || '';
+                        subtitleEl.textContent = subtitle;
+                        subtitleEl.classList.toggle('hidden', subtitle === '');
+                    }
+
+                    const actionsRoot = doc.getElementById('detail-embed-actions');
+                    if (actionsRoot && actionsRoot.innerHTML.trim() !== '') {
+                        actionsEl.innerHTML = actionsRoot.innerHTML;
+                        actionsEl.classList.remove('hidden');
+                    }
+
+                    const contentRoot = doc.getElementById('detail-embed-content');
+                    contentEl.innerHTML = contentRoot ? contentRoot.innerHTML : '';
+                    runScripts(doc);
+
+                    loadingEl.classList.add('hidden');
+                    errorEl.classList.add('hidden');
+
+                    setTimeout(function () {
+                        const firstFocusable = contentEl.querySelector(
+                            'a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select, textarea'
+                        );
+                        if (firstFocusable) {
+                            firstFocusable.focus({ preventScroll: true });
+                        } else {
+                            modal.querySelector('button[data-modal-close]')?.focus();
+                        }
+                    }, 30);
+                } catch (error) {
+                    if (error.name === 'AbortError' || myRequest !== requestNumber) return;
+                    setError(url);
+                }
+            }
+
+            document.addEventListener('click', function (e) {
+                const trigger = e.target.closest('[data-detail-open]');
+                if (!trigger) return;
+                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+                const url = trigger.getAttribute('href') || trigger.dataset.detailOpen;
+                if (!url) return;
+
+                e.preventDefault();
+                if (modal.classList.contains('hidden')) lastTrigger = trigger;
+                window.openModal('detail-modal');
+                loadDetail(url);
+            });
+
+            document.addEventListener('click', function (e) {
+                const dismiss = e.target.closest('#detail-modal [data-detail-dismiss]');
+                if (!dismiss) return;
+                e.preventDefault();
+                window.closeModal('detail-modal');
+            });
+
+            retryEl?.addEventListener('click', function () {
+                if (currentUrl) loadDetail(currentUrl);
+            });
+
+            document.addEventListener('modal:closed', function (e) {
+                if (e.detail.id !== 'detail-modal') return;
+                requestNumber++;
+                if (controller) controller.abort();
+                clearDetail();
+                loadingEl.classList.add('hidden');
+                errorEl.classList.add('hidden');
+                if (lastTrigger && document.contains(lastTrigger)) {
+                    lastTrigger.focus({ preventScroll: true });
+                }
+                lastTrigger = null;
+                currentUrl = null;
+            });
+        })();
+    </script>
+    <script>
+        // Edit popup: loads the edit form in embed mode without leaving the current page.
+        (function () {
+            const modal = document.getElementById('edit-modal');
+            if (!modal) return;
+
+            const contentEl = document.getElementById('edit-modal-content');
+            const loadingEl = document.getElementById('edit-modal-loading');
+            const errorEl = document.getElementById('edit-modal-error');
+            const retryEl = document.getElementById('edit-modal-retry');
+            const openPageEl = document.getElementById('edit-modal-open-page');
+            const titleEl = document.getElementById('edit-modal-title');
+            const subtitleEl = document.getElementById('edit-modal-subtitle');
+
+            if (!contentEl || !loadingEl || !errorEl) return;
+
+            let controller = null;
+            let requestNumber = 0;
+            let lastTrigger = null;
+            let currentUrl = null;
+
+            function clearEdit() {
+                contentEl.innerHTML = '';
+            }
+
+            function setLoading() {
+                clearEdit();
+                loadingEl.classList.remove('hidden');
+                errorEl.classList.add('hidden');
+                titleEl.textContent = 'Memuat form edit...';
+                if (subtitleEl) {
+                    subtitleEl.textContent = '';
+                    subtitleEl.classList.add('hidden');
+                }
+            }
+
+            function setError(url) {
+                loadingEl.classList.add('hidden');
+                clearEdit();
+                errorEl.classList.remove('hidden');
+                titleEl.textContent = 'Form Edit Tidak Dapat Dimuat';
+                if (subtitleEl) {
+                    subtitleEl.textContent = 'Periksa koneksi Anda lalu coba lagi.';
+                    subtitleEl.classList.remove('hidden');
+                }
+                if (openPageEl) openPageEl.href = url;
+            }
+
+            function runScripts(doc) {
+                doc.querySelectorAll('body > script').forEach(function (oldScript) {
+                    const script = document.createElement('script');
+                    Array.from(oldScript.attributes).forEach(function (attr) {
+                        script.setAttribute(attr.name, attr.value);
+                    });
+                    script.textContent = oldScript.textContent;
+                    contentEl.appendChild(script);
+                });
+            }
+
+            async function loadEdit(url) {
+                if (controller) controller.abort();
+                const myRequest = ++requestNumber;
+                controller = new AbortController();
+                currentUrl = url;
+
+                setLoading();
+
+                const target = new URL(url, window.location.href);
+                target.searchParams.set('embed', '1');
+
+                try {
+                    const response = await fetch(target.toString(), {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'text/html',
+                        },
+                        credentials: 'same-origin',
+                        signal: controller.signal,
+                    });
+
+                    if (!response.ok) throw new Error('Edit request failed');
+                    const html = await response.text();
+                    if (myRequest !== requestNumber) return;
+
+                    const doc = new DOMParser().parseFromString(html, 'text/html');
+                    const root = doc.getElementById('detail-embed');
+                    if (!root) throw new Error('Edit content not found');
+
+                    titleEl.textContent = root.dataset.title || 'Edit';
+                    if (subtitleEl) {
+                        const subtitle = root.dataset.subtitle || '';
+                        subtitleEl.textContent = subtitle;
+                        subtitleEl.classList.toggle('hidden', subtitle === '');
+                    }
+
+                    const contentRoot = doc.getElementById('detail-embed-content');
+                    contentEl.innerHTML = contentRoot ? contentRoot.innerHTML : '';
+                    runScripts(doc);
+
+                    loadingEl.classList.add('hidden');
+                    errorEl.classList.add('hidden');
+
+                    setTimeout(function () {
+                        const firstField = contentEl.querySelector(
+                            'input:not([type="hidden"]):not([disabled]):not([readonly]), select, textarea'
+                        );
+                        if (firstField) {
+                            firstField.focus({ preventScroll: true });
+                        } else {
+                            modal.querySelector('button[data-modal-close]')?.focus();
+                        }
+                    }, 30);
+                } catch (error) {
+                    if (error.name === 'AbortError' || myRequest !== requestNumber) return;
+                    setError(url);
+                }
+            }
+
+            document.addEventListener('click', function (e) {
+                const trigger = e.target.closest('[data-edit-open]');
+                if (!trigger) return;
+                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+                const url = trigger.getAttribute('href') || trigger.dataset.editOpen;
+                if (!url) return;
+
+                e.preventDefault();
+                if (modal.classList.contains('hidden')) lastTrigger = trigger;
+                window.openModal('edit-modal');
+                loadEdit(url);
+            });
+
+            document.addEventListener('click', function (e) {
+                const cancel = e.target.closest('#edit-modal [data-edit-cancel]');
+                if (!cancel) return;
+                e.preventDefault();
+                window.closeModal('edit-modal');
+            });
+
+            retryEl?.addEventListener('click', function () {
+                if (currentUrl) loadEdit(currentUrl);
+            });
+
+            document.addEventListener('modal:closed', function (e) {
+                if (e.detail.id !== 'edit-modal') return;
+                requestNumber++;
+                if (controller) controller.abort();
+                clearEdit();
+                loadingEl.classList.add('hidden');
+                errorEl.classList.add('hidden');
+                if (lastTrigger && document.contains(lastTrigger)) {
+                    lastTrigger.focus({ preventScroll: true });
+                }
+                lastTrigger = null;
+                currentUrl = null;
+            });
+        })();
+    </script>
+    <script>
+        // Upload proof preview and client-side validation.
+        (function () {
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            const allowedExtensions = /\.(jpe?g|png|webp)$/i;
+            const maxSize = 3 * 1024 * 1024;
+
+            function formatSize(bytes) {
+                if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2).replace('.', ',') + ' MB';
+                return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+            }
+
+            function clearField(field) {
+                const feedback = field.querySelector('[data-proof-feedback]');
+                if (feedback) {
+                    feedback.innerHTML = '';
+                    feedback.classList.add('hidden');
+                }
+                if (field._proofObjectUrl) {
+                    URL.revokeObjectURL(field._proofObjectUrl);
+                    field._proofObjectUrl = null;
+                }
+            }
+
+            function showError(field, message) {
+                const feedback = field.querySelector('[data-proof-feedback]');
+                if (!feedback) return;
+                feedback.innerHTML = '';
+                const error = document.createElement('p');
+                error.className = 'flex items-center gap-1.5 text-[11px] font-medium text-red-600';
+                error.setAttribute('role', 'alert');
+                error.textContent = message;
+                feedback.appendChild(error);
+                feedback.classList.remove('hidden');
+            }
+
+            function showPreview(field, file, objectUrl) {
+                const feedback = field.querySelector('[data-proof-feedback]');
+                if (!feedback) return;
+                feedback.innerHTML = '';
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex items-center gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 p-2';
+
+                const image = document.createElement('img');
+                image.src = objectUrl;
+                image.alt = 'Pratinjau foto bukti';
+                image.className = 'h-12 w-12 shrink-0 rounded-md border border-emerald-200 bg-white object-cover';
+
+                const info = document.createElement('div');
+                info.className = 'min-w-0 flex-1';
+
+                const title = document.createElement('p');
+                title.className = 'flex items-center gap-1 text-[11px] font-semibold text-emerald-700';
+                title.innerHTML = '<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>';
+                const titleText = document.createElement('span');
+                titleText.textContent = field.dataset.proofExisting === '1' ? 'Siap mengganti bukti' : 'Siap diunggah';
+                title.appendChild(titleText);
+
+                const name = document.createElement('p');
+                name.className = 'truncate text-[11px] text-slate-600';
+                name.title = file.name;
+                name.textContent = file.name;
+
+                const size = document.createElement('p');
+                size.className = 'text-[10px] text-slate-400';
+                size.textContent = formatSize(file.size);
+
+                info.appendChild(title);
+                info.appendChild(name);
+                info.appendChild(size);
+                wrapper.appendChild(image);
+                wrapper.appendChild(info);
+
+                feedback.appendChild(wrapper);
+                feedback.classList.remove('hidden');
+            }
+
+            document.addEventListener('change', function (e) {
+                const input = e.target.closest('[data-proof-input]');
+                if (!input) return;
+                const field = input.closest('[data-proof-field]');
+                if (!field) return;
+
+                clearField(field);
+                const file = input.files && input.files[0];
+                if (!file) return;
+
+                const validType = allowedTypes.includes(file.type) || allowedExtensions.test(file.name);
+                if (!validType) {
+                    input.value = '';
+                    showError(field, 'Format foto harus JPG, PNG, atau WEBP.');
+                    return;
+                }
+                if (file.size > maxSize) {
+                    input.value = '';
+                    showError(field, 'Ukuran foto melebihi batas 3 MB.');
+                    return;
+                }
+
+                const objectUrl = URL.createObjectURL(file);
+                field._proofObjectUrl = objectUrl;
+                showPreview(field, file, objectUrl);
+            });
+        })();
+    </script>
+    <script>
+        // Side drawer for inline PDF previews.
+        (function () {
+            const drawer = document.getElementById('pdf-preview');
+            if (!drawer) return;
+
+            const frame = document.getElementById('pdf-preview-frame');
+            const loadingEl = document.getElementById('pdf-preview-loading');
+            const fallbackEl = document.getElementById('pdf-preview-fallback');
+            const titleEl = document.getElementById('pdf-preview-title');
+            const openLink = document.getElementById('pdf-preview-open');
+            const downloadLink = document.getElementById('pdf-preview-download');
+
+            if (!frame || !loadingEl || !titleEl || !openLink || !downloadLink) return;
+
+            let lastTrigger = null;
+            let currentUrl = null;
+
+            function closeDrawer() {
+                if (drawer.classList.contains('hidden')) return;
+                drawer.classList.add('hidden');
+                drawer.classList.remove('flex');
+                frame.src = 'about:blank';
+                loadingEl.classList.add('hidden');
+                fallbackEl?.classList.add('hidden');
+                if (!document.querySelector('.fixed.inset-0.flex:not(.hidden)')) {
+                    document.body.classList.remove('overflow-hidden');
+                }
+                if (lastTrigger && document.contains(lastTrigger)) {
+                    lastTrigger.focus({ preventScroll: true });
+                }
+                lastTrigger = null;
+                currentUrl = null;
+            }
+
+            function openDrawer(url, title, trigger) {
+                let parsed;
+                try {
+                    parsed = new URL(url, window.location.href);
+                } catch (error) {
+                    window.location.href = url;
+                    return;
+                }
+
+                if (parsed.origin !== window.location.origin) {
+                    window.open(parsed.toString(), '_blank', 'noopener');
+                    return;
+                }
+
+                lastTrigger = trigger || document.activeElement;
+                currentUrl = parsed.toString();
+                const downloadUrl = new URL(currentUrl);
+                downloadUrl.searchParams.set('download', '1');
+
+                titleEl.textContent = title || 'Pratinjau PDF';
+                openLink.href = currentUrl;
+                downloadLink.href = downloadUrl.toString();
+
+                drawer.classList.remove('hidden');
+                drawer.classList.add('flex');
+                document.body.classList.add('overflow-hidden');
+                loadingEl.classList.remove('hidden');
+                fallbackEl?.classList.add('hidden');
+                frame.classList.add('opacity-0');
+                frame.src = currentUrl;
+
+                setTimeout(function () {
+                    drawer.querySelector('button[data-pdf-close]')?.focus();
+                }, 30);
+            }
+
+            frame.addEventListener('load', function () {
+                if (!currentUrl || frame.src === 'about:blank') return;
+                loadingEl.classList.add('hidden');
+                frame.classList.remove('opacity-0');
+            });
+
+            frame.addEventListener('error', function () {
+                loadingEl.classList.add('hidden');
+                fallbackEl?.classList.remove('hidden');
+            });
+
+            document.addEventListener('click', function (e) {
+                const trigger = e.target.closest('[data-pdf-preview]');
+                if (trigger) {
+                    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    openDrawer(trigger.getAttribute('href'), trigger.dataset.pdfTitle, trigger);
+                    return;
+                }
+
+                const closer = e.target.closest('[data-pdf-close]');
+                if (closer && drawer.contains(closer)) {
+                    e.preventDefault();
+                    closeDrawer();
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !drawer.classList.contains('hidden')) {
+                    closeDrawer();
+                }
+            });
+        })();
+    </script>
+    <script>
+        (function () {
             // Confirm delete modal — intercept forms with data-confirm
             const modal = document.getElementById('confirm-modal');
             if (!modal) return;
@@ -499,7 +1066,9 @@
             function closeModal() {
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
-                document.body.classList.remove('overflow-hidden');
+                if (!document.querySelector('.fixed.inset-0.flex:not(.hidden)')) {
+                    document.body.classList.remove('overflow-hidden');
+                }
                 pendingForm = null;
             }
             modal.querySelectorAll('[data-confirm-cancel], [data-confirm-backdrop]').forEach(function (el) {
@@ -531,3 +1100,4 @@
     @stack('scripts')
 </body>
 </html>
+@endif

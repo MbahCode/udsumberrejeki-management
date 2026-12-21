@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="flex items-center justify-between mb-4">
-        <a href="{{ route('produk-jadi.stok.index') }}" class="text-sm text-slate-500 hover:text-slate-700">&larr; Kembali ke daftar stok produk jadi</a>
+        <a href="{{ route('produk-jadi.stok.index') }}" data-detail-dismiss class="text-sm text-slate-500 hover:text-slate-700">&larr; Kembali ke daftar stok produk jadi</a>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">

@@ -4,15 +4,11 @@
 @section('subtitle', 'Rincian data panen garam krosok')
 
 @section('actions')
-    <a href="{{ route('krosok.panen.edit', $panen) }}"
-        class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Edit</a>
-    <form action="{{ route('krosok.panen.destroy', $panen) }}" method="POST" data-confirm data-confirm-message="Hapus data panen ini?">
-        @csrf
-        @method('DELETE')
-        <button type="submit" class="rounded-lg border border-red-200 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50">Hapus</button>
-    </form>
-    <a href="{{ route('krosok.panen.index') }}"
-        class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Kembali</a>
+    <x-detail-actions
+        :back="route('krosok.panen.index')"
+        :edit="route('krosok.panen.edit', $panen)"
+        :destroy="route('krosok.panen.destroy', $panen)"
+        confirm="Hapus data panen ini?" />
 @endsection
 
 @section('content')

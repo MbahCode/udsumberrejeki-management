@@ -32,12 +32,12 @@
         </tbody>
     </table>
 
-    <h3>Stok Garam</h3>
+    <h3>Stok Garam (Snapshot Saat Ini)</h3>
     <table>
         <tbody>
             <tr><td>Garam Krosok</td><td class="r b">{{ number_format($stokKrosok, 0, ',', '.') }} kg</td></tr>
-            <tr><td>Garam Kotak</td><td class="r b">{{ number_format($stokKotak, 0, ',', '.') }} pcs</td></tr>
-            <tr><td>Garam Halus</td><td class="r b">{{ number_format($stokHalus, 0, ',', '.') }} ball</td></tr>
+            <tr><td>{{ $kotakProduct->nama ?? 'Garam Kotak' }}</td><td class="r b">{{ number_format($stokKotak, 0, ',', '.') }} {{ $kotakProduct->satuan ?? 'pcs' }}</td></tr>
+            <tr><td>{{ $halusProduct->nama ?? 'Garam Halus' }}</td><td class="r b">{{ number_format($stokHalus, 0, ',', '.') }} {{ $halusProduct->satuan ?? 'ball' }}</td></tr>
         </tbody>
     </table>
 

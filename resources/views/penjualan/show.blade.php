@@ -4,17 +4,17 @@
 @section('subtitle', 'Rincian transaksi dan pembayaran')
 
 @section('actions')
-    <a href="{{ route('penjualan.cetak-nota', $sale) }}" target="_blank"
-        class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Cetak Nota</a>
-    <a href="{{ route('penjualan.edit', $sale) }}"
-        class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Edit</a>
-    <form action="{{ route('penjualan.destroy', $sale) }}" method="POST" data-confirm data-confirm-message="Hapus penjualan {{ $sale->kode_invoice }}?">
-        @csrf
-        @method('DELETE')
-        <button type="submit" class="rounded-lg border border-red-200 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50">Hapus</button>
-    </form>
-    <a href="{{ route('penjualan.index') }}"
-        class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Kembali</a>
+    <x-detail-actions
+        :back="route('penjualan.index')"
+        :edit="route('penjualan.edit', $sale)"
+        :destroy="route('penjualan.destroy', $sale)"
+        :confirm="'Hapus penjualan '.$sale->kode_invoice.'?'">
+        <a href="{{ route('penjualan.cetak-nota', $sale) }}" target="_blank" rel="noopener"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+            <x-icon name="printer" class="h-4 w-4" />
+            <span>Cetak Nota</span>
+        </a>
+    </x-detail-actions>
 @endsection
 
 @section('content')

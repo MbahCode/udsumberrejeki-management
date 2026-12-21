@@ -23,7 +23,7 @@
                 <x-icon name="table" class="h-4 w-4" />
                 <span>Excel</span>
             </a>
-            <a href="{{ route('laporan.keuangan.pdf', ['tanggal_dari' => $dari, 'tanggal_sampai' => $sampai]) }}"
+            <a href="{{ route('laporan.keuangan.pdf', ['tanggal_dari' => $dari, 'tanggal_sampai' => $sampai]) }}" data-pdf-preview data-pdf-title="Pratinjau Laporan Keuangan"
                 class="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700">
                 <x-icon name="document" class="h-4 w-4" />
                 <span>PDF</span>

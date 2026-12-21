@@ -8,7 +8,7 @@
     };
 @endphp
 
-<a href="{{ route('penjualan.show', $sale) }}"
+<a href="{{ route('penjualan.show', $sale) }}" data-detail-open aria-haspopup="dialog"
     class="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm transition duration-200 hover:border-brand-300 hover:shadow-md active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">
     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-sm shadow-emerald-500/20">
         <x-icon name="receipt" class="h-5 w-5" />

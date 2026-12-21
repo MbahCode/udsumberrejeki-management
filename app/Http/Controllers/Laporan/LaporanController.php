@@ -16,6 +16,7 @@ use App\Models\Receivable;
 use App\Models\Sale;
 use App\Models\Supplier;
 use App\Services\FinanceService;
+use App\Services\ProductCatalogService;
 use App\Services\StockKrosokService;
 use App\Services\StockProductService;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -28,7 +29,8 @@ class LaporanController extends Controller
     public function __construct(
         protected StockKrosokService $stockKrosokService,
         protected StockProductService $stockProductService,
-        protected FinanceService $financeService
+        protected FinanceService $financeService,
+        protected ProductCatalogService $catalog
     ) {}
 
     public function keuangan(Request $request)
@@ -308,8 +310,9 @@ class LaporanController extends Controller
         [$dari, $sampai, $transactions, $masuk, $keluar, $byKategori] = $this->buildKeuanganData($request);
 
         $pdf = Pdf::loadView('laporan.pdf.keuangan', compact('dari', 'sampai', 'transactions', 'masuk', 'keluar', 'byKategori') + ['selisih' => $masuk - $keluar])->setPaper('a4', 'portrait');
+        $filename = "laporan-keuangan-{$dari}-sd-{$sampai}.pdf";
 
-        return $pdf->download("laporan-keuangan-{$dari}-sd-{$sampai}.pdf");
+        return $request->boolean('download') ? $pdf->download($filename) : $pdf->stream($filename);
     }
 
     public function exportUtangPiutang(Request $request)
@@ -325,7 +328,7 @@ class LaporanController extends Controller
 
         $pdf = Pdf::loadView('laporan.pdf.utang-piutang', compact('receivables', 'payables', 'totalPiutang', 'totalHutang'))->setPaper('a4', 'portrait');
 
-        return $pdf->download('laporan-utang-piutang.pdf');
+        return $request->boolean('download') ? $pdf->download('laporan-utang-piutang.pdf') : $pdf->stream('laporan-utang-piutang.pdf');
     }
 
     public function rekapan(Request $request)
@@ -348,7 +351,7 @@ class LaporanController extends Controller
 
         $pdf = Pdf::loadView('laporan.pdf.rekapan', $data)->setPaper('a4', 'portrait');
 
-        return $pdf->download('rekapan-keseluruhan-garam.pdf');
+        return $request->boolean('download') ? $pdf->download('rekapan-keseluruhan-garam.pdf') : $pdf->stream('rekapan-keseluruhan-garam.pdf');
     }
 
     /**
@@ -365,11 +368,10 @@ class LaporanController extends Controller
         $totalHutang = (float) Payable::whereIn('status', ['belum_lunas', 'sebagian'])->sum('sisa');
 
         $stokKrosok = (float) $this->stockKrosokService->getCurrentStock();
-        $productStocks = $this->stockProductService->getAllProductStocks();
-        $kotak = collect($productStocks)->first(fn ($r) => str_contains(strtolower($r['product']->nama ?? ''), 'kotak'));
-        $halus = collect($productStocks)->first(fn ($r) => str_contains(strtolower($r['product']->nama ?? ''), 'halus'));
-        $stokKotak = (float) ($kotak['stock'] ?? 0);
-        $stokHalus = (float) ($halus['stock'] ?? 0);
+        $kotakProduct = $this->catalog->kotak();
+        $halusProduct = $this->catalog->halus();
+        $stokKotak = (float) $this->stockProductService->getCurrentStock($kotakProduct->id);
+        $stokHalus = (float) $this->stockProductService->getCurrentStock($halusProduct->id);
 
         $totalPenjualan = (float) Sale::whereDate('tanggal', '>=', $dari)->whereDate('tanggal', '<=', $sampai)->sum('total');
         $totalPanenKg = (float) KrosokHarvest::whereDate('tanggal', '>=', $dari)->whereDate('tanggal', '<=', $sampai)->sum('qty_kg');
@@ -379,6 +381,10 @@ class LaporanController extends Controller
             'dari', 'sampai', 'kasMasuk', 'kasKeluar',
             'totalPiutang', 'totalHutang', 'stokKrosok', 'stokKotak', 'stokHalus',
             'totalPenjualan', 'totalPanenKg', 'totalProduksiBatch'
-        ) + ['kasSelisih' => $kasMasuk - $kasKeluar];
+        ) + [
+            'kasSelisih' => $kasMasuk - $kasKeluar,
+            'kotakProduct' => $kotakProduct,
+            'halusProduct' => $halusProduct,
+        ];
     }
 }

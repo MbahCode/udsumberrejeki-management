@@ -69,8 +69,8 @@
                             </td>
                             <td class="px-4 py-3 whitespace-nowrap">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    <a href="{{ route('master.produk.show', $produk) }}" title="Detail" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-600 transition hover:bg-brand-50"><x-icon name="eye" class="h-4 w-4" /></a>
-                                    <a href="{{ route('master.produk.edit', $produk) }}" title="Edit" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-indigo-600 transition hover:bg-indigo-50"><x-icon name="pencil" class="h-4 w-4" /></a>
+                                    <a href="{{ route('master.produk.show', $produk) }}" title="Detail" data-detail-open aria-haspopup="dialog" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-600 transition hover:bg-brand-50"><x-icon name="eye" class="h-4 w-4" /></a>
+                                    <a href="{{ route('master.produk.edit', $produk) }}" title="Edit" data-edit-open aria-haspopup="dialog" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-indigo-600 transition hover:bg-indigo-50"><x-icon name="pencil" class="h-4 w-4" /></a>
                                     <form action="{{ route('master.produk.destroy', $produk) }}" method="POST" class="inline"
                                         data-confirm data-confirm-title="Hapus produk?" data-confirm-message="Data produk {{ $produk->nama }} akan dihapus. Lanjutkan?">
                                         @csrf

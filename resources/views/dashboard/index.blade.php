@@ -222,7 +222,7 @@
                         default => ['label' => 'Belum lunas', 'class' => 'bg-rose-100 text-rose-700 ring-rose-200'],
                     };
                 @endphp
-                <a href="{{ route('penjualan.show', $sale) }}"
+                <a href="{{ route('penjualan.show', $sale) }}" data-detail-open aria-haspopup="dialog"
                     class="mb-2 flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white p-3 transition hover:border-brand-300 hover:shadow-md active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-700">
                         <x-icon name="receipt" class="h-5 w-5" />
@@ -368,7 +368,7 @@
             @forelse ($recentProductions as $production)
                 <div class="flex items-center justify-between gap-3 border-b border-slate-100 py-2.5 last:border-0">
                     <div class="min-w-0">
-                        <a href="{{ route('krosok.produksi.show', $production) }}" class="block truncate text-sm font-semibold text-slate-900 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">{{ $production->kode_batch }}</a>
+                        <a href="{{ route('krosok.produksi.show', $production) }}" data-detail-open aria-haspopup="dialog" class="block truncate text-sm font-semibold text-slate-900 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">{{ $production->kode_batch }}</a>
                         <p class="truncate text-[11px] text-slate-500">{{ $production->tanggal_produksi?->format('d/m/Y') ?? '-' }}</p>
                     </div>
                     <span class="shrink-0 rounded-full bg-teal-100 px-2 py-1 text-[11px] font-semibold tabular-nums text-teal-700 ring-1 ring-teal-200">{{ $angka($production->total_kg_pakai ?? 0) }} kg</span>

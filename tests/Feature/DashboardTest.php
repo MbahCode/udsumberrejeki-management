@@ -165,13 +165,15 @@ class DashboardTest extends TestCase
 
     public function test_tanggal_invalid_dan_terbalik_ditangani(): void
     {
+        $sampai = today()->addDays(5)->toDateString();
+
         $this->get(route('dashboard', [
             'tanggal_dari' => 'bukan-tanggal',
-            'tanggal_sampai' => '2026-12-19',
+            'tanggal_sampai' => $sampai,
         ]))
             ->assertOk()
             ->assertViewHas('dari', fn ($tanggal): bool => $tanggal->toDateString() === today()->toDateString())
-            ->assertViewHas('sampai', fn ($tanggal): bool => $tanggal->toDateString() === '2026-12-19');
+            ->assertViewHas('sampai', fn ($tanggal): bool => $tanggal->toDateString() === today()->addDays(5)->toDateString());
 
         $this->get(route('dashboard', [
             'tanggal_dari' => '2026-12-19',

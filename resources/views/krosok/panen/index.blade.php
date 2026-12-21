@@ -82,8 +82,8 @@
                             </td>
                             <td class="whitespace-nowrap px-5 py-3">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    <a href="{{ route('krosok.panen.show', $harvest) }}" title="Detail" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-600 transition hover:bg-brand-50"><x-icon name="eye" class="h-4 w-4" /></a>
-                                    <a href="{{ route('krosok.panen.edit', $harvest) }}" title="Edit" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-indigo-600 transition hover:bg-indigo-50"><x-icon name="pencil" class="h-4 w-4" /></a>
+                                    <a href="{{ route('krosok.panen.show', $harvest) }}" title="Detail" data-detail-open aria-haspopup="dialog" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-600 transition hover:bg-brand-50"><x-icon name="eye" class="h-4 w-4" /></a>
+                                    <a href="{{ route('krosok.panen.edit', $harvest) }}" title="Edit" data-edit-open aria-haspopup="dialog" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-indigo-600 transition hover:bg-indigo-50"><x-icon name="pencil" class="h-4 w-4" /></a>
                                     <form action="{{ route('krosok.panen.destroy', $harvest) }}" method="POST" class="inline"
                                         data-confirm data-confirm-title="Hapus panen?" data-confirm-message="Data panen tanggal {{ $harvest->tanggal?->format('d/m/Y') }} akan dihapus. Lanjutkan?">
                                         @csrf
@@ -151,13 +151,8 @@
                 <p class="mt-1 text-xs text-slate-400">Kosongkan / 0 bila belum dibayar (menjadi hutang ke petani).</p>
             </div>
 
-            <div>
-                <label for="foto_bukti" class="mb-1 block text-sm font-medium text-slate-700">Foto Bukti Pembayaran <span class="text-slate-400">(opsional)</span></label>
-                <input type="file" name="foto_bukti" id="foto_bukti"
-                    accept="image/jpeg,image/png,image/webp"
-                    class="block w-full cursor-pointer rounded-lg border border-slate-300 bg-white text-xs text-slate-500 file:mr-2 file:cursor-pointer file:rounded-l-lg file:border-0 file:bg-brand-50 file:px-2.5 file:py-1.5 file:text-xs file:font-medium file:text-brand-700 hover:file:bg-brand-100">
-                <p class="mt-1 text-xs text-slate-400">Diisi bila membayar sekarang. jpg/jpeg/png/webp, maksimal 3 MB.</p>
-            </div>
+            <x-bukti-photo prefix="panen_add" name="foto_bukti" label="Foto Bukti Pembayaran"
+                help="Diisi bila membayar sekarang. jpg/jpeg/png/webp, maksimal 3 MB." />
 
             <div>
                 <label for="catatan" class="mb-1 block text-sm font-medium text-slate-700">Catatan</label>

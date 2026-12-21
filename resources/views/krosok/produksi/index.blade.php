@@ -66,8 +66,8 @@
                             <td class="whitespace-nowrap px-5 py-3 text-right text-slate-700">{{ number_format($production->hasil_halus_ball, 0, ',', '.') }} ball</td>
                             <td class="whitespace-nowrap px-5 py-3">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    <a href="{{ route('krosok.produksi.show', $production) }}" title="Detail" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-600 transition hover:bg-brand-50"><x-icon name="eye" class="h-4 w-4" /></a>
-                                    <a href="{{ route('krosok.produksi.edit', $production) }}" title="Edit" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-indigo-600 transition hover:bg-indigo-50"><x-icon name="pencil" class="h-4 w-4" /></a>
+                                    <a href="{{ route('krosok.produksi.show', $production) }}" title="Detail" data-detail-open aria-haspopup="dialog" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-brand-600 transition hover:bg-brand-50"><x-icon name="eye" class="h-4 w-4" /></a>
+                                    <a href="{{ route('krosok.produksi.edit', $production) }}" title="Edit" data-edit-open aria-haspopup="dialog" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-indigo-600 transition hover:bg-indigo-50"><x-icon name="pencil" class="h-4 w-4" /></a>
                                     <form action="{{ route('krosok.produksi.destroy', $production) }}" method="POST" class="inline"
                                         data-confirm data-confirm-title="Hapus produksi?" data-confirm-message="Batch {{ $production->kode_batch }} akan dihapus. Lanjutkan?">
                                         @csrf
